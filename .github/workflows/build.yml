@@ -18,14 +18,20 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Unpack
-        run: unzip -o dabbirha-app.zip -d app
+        run: |
+          Z=$(find . -maxdepth 2 -name "dabbirha-app*.zip" | head -n1)
+          if [ -z "$Z" ]; then Z=$(find . -maxdepth 2 -name "*.zip" | head -n1); fi
+          if [ -z "$Z" ]; then echo "NO ZIP FOUND IN REPOSITORY. Files here:"; ls -la; exit 1; fi
+          echo "Using $Z"
+          unzip -o "$Z" -d app
+          test -f app/www/index.html || { echo "This zip is not the Capacitor package (www/index.html missing)"; ls -R app | head -40; exit 1; }
       - name: Install and add Android
         working-directory: app
         run: |
           npm install
           npx cap add android
-          pip install pillow numpy
-          python3 tools/icons.py
+          pip install --break-system-packages pillow numpy || pip3 install --user pillow numpy || true
+          python3 tools/icons.py || echo "ICON STEP FAILED - default icon will be used"
           mkdir -p ~/.android
           cp keystore/debug.keystore ~/.android/debug.keystore
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
@@ -36,8 +42,6 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Rename
         run: cp app/build/outputs/apk/debug/app-debug.apk dabbirha-v${{ github.run_number }}.apk
-
-
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
