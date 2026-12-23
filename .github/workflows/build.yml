@@ -1,72 +1,99 @@
-
-name: Build APK
+name: Build Dabbirha APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
+    paths: [index.html, icon.png, google-services.json, .github/workflows/build-apk.yml]
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    env:
+      APP_ID: ly.dabbirha.app
+      APP_NAME: دبّرها
+      # رابط الموقع لاحقاً: أضف متغير المستودع APP_LINK ثم أعد البناء
+      APP_LINK: ${{ vars.APP_LINK || format('https://github.com/{0}/releases/latest/download/dabbirha.apk', github.repository) }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check required files and secrets
+        run: |
+          for f in index.html icon.png google-services.json; do
+            [ -f "$f" ] || { echo "::error::الملف $f غير موجود في المستودع"; exit 1; }
+          done
+          grep -q "\"$APP_ID\"" google-services.json || { echo "::error::google-services.json ليس للحزمة $APP_ID"; exit 1; }
+          [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "::error::أضف السرّين KEYSTORE_BASE64 و KEYSTORE_PASSWORD"; exit 1; }
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
-      - name: Unpack
-        run: unzip -o dabbirha-app.zip -d app
+      - name: Create Capacitor project
+        run: |
+          mkdir -p app/www app/assets
+          cp index.html app/www/index.html
+          python3 - <<'PY'
+          import os
+          p='app/www/index.html'
+          s=open(p,encoding='utf-8').read()
+          s=s.replace('__APP_LINK__',os.environ['APP_LINK'])
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+          cp google-services.json app/
+          cd app
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/app@7 @capacitor/push-notifications@7 @capacitor/local-notifications@7
+          npm install -D @capacitor/cli@7 @capacitor/assets@3
+          cat > capacitor.config.json <<JSON
+          {"appId":"$APP_ID","appName":"$APP_NAME","webDir":"www"}
+          JSON
+          npx cap add android
+          cp google-services.json android/app/
 
-      - name: Install and add Android
+      - name: Icons and version
         working-directory: app
         run: |
-          npm install
-          npx cap add android
-          pip install pillow numpy
-          python3 tools/icons.py
-          mkdir -p ~/.android
-          cp keystore/debug.keystore ~/.android/debug.keystore
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          convert ../icon.png -resize 1024x1024! assets/icon-only.png
+          cp assets/icon-only.png assets/icon-foreground.png
+          convert -size 1024x1024 xc:"#012059" assets/icon-background.png
+          npx capacitor-assets generate --android
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           npx cap sync android
 
-      - name: Build
+      - name: Build APK
         working-directory: app/android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease --no-daemon
 
-      - name: Rename and Verify APK
+      - name: Sign APK
         run: |
-          APK="app/android/app/build/outputs/apk/debug/app-debug.apk"
-          if [ ! -f "$APK" ]; then
-            echo "ERROR: APK file was not generated!"
-            find app/android -name "*.apk" -type f
-            exit 1
-          fi
-          cp "$APK" "dabbirha-v${{ github.run_number }}.apk"
-          ls -lh "dabbirha-v${{ github.run_number }}.apk"
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
+          ALIAS=$(keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass:env KEYSTORE_PASSWORD | sed -n 's/^Alias name: //p' | head -n1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+          "$BT/zipalign" -f -p 4 app/android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --out dabbirha.apk aligned.apk
+          "$BT/apksigner" verify dabbirha.apk
+          rm "$RUNNER_TEMP/release.jks"
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: dabbirha-v${{ github.run_number }}
-          path: dabbirha-v${{ github.run_number }}.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ github.run_number }}
-          name: دبّرها v${{ github.run_number }}
-          files: dabbirha-v${{ github.run_number }}.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}-${{ github.run_attempt }}" dabbirha.apk \
+            --title "دبّرها 1.0.${{ github.run_number }}" --notes "رابط التحميل: $APP_LINK" --latest
