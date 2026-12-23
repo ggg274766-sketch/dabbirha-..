@@ -1,10 +1,16 @@
+
 name: Build Dabbirha APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, icon.png, google-services.json, .github/workflows/build-apk.yml]
+    paths:
+      - 'index.html'
+      - 'icon.png'
+      - 'google-services.json'
+      - 'dabbirha-app.zip'
+      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: write
@@ -16,84 +22,278 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     env:
       APP_ID: ly.dabbirha.app
       APP_NAME: دبّرها
-      # رابط الموقع لاحقاً: أضف متغير المستودع APP_LINK ثم أعد البناء
       APP_LINK: ${{ vars.APP_LINK || format('https://github.com/{0}/releases/latest/download/dabbirha.apk', github.repository) }}
+
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
     steps:
-      - uses: actions/checkout@v4
 
+      # 1. تحميل المستودع
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. التحقق من الملفات والأسرار
       - name: Check required files and secrets
+        shell: bash
         run: |
-          for f in index.html icon.png google-services.json; do
-            [ -f "$f" ] || { echo "::error::الملف $f غير موجود في المستودع"; exit 1; }
-          done
-          grep -q "\"$APP_ID\"" google-services.json || { echo "::error::google-services.json ليس للحزمة $APP_ID"; exit 1; }
-          [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "::error::أضف السرّين KEYSTORE_BASE64 و KEYSTORE_PASSWORD"; exit 1; }
+          mkdir -p .build-input
 
-      - uses: actions/setup-node@v4
+          if [ -f "index.html" ]; then
+            cp index.html .build-input/index.html
+
+          elif [ -f "dabbirha-app.zip" ]; then
+            mkdir -p extracted
+            unzip -q dabbirha-app.zip -d extracted
+
+            HTML_FILE=$(find extracted -type f -name "index.html" | head -n 1)
+
+            if [ -z "$HTML_FILE" ]; then
+              echo "::error::لم يتم العثور على index.html داخل الملف المضغوط"
+              exit 1
+            fi
+
+            cp "$HTML_FILE" .build-input/index.html
+
+          else
+            echo "::error::لم يتم العثور على index.html أو dabbirha-app.zip"
+            exit 1
+          fi
+
+          ICON_FILE=$(find . -maxdepth 4 -type f -name "icon.png" \
+            -not -path "./.git/*" | head -n 1)
+
+          if [ -z "$ICON_FILE" ]; then
+            ICON_FILE=$(find extracted -type f -name "icon.png" 2>/dev/null | head -n 1)
+          fi
+
+          if [ -z "$ICON_FILE" ]; then
+            echo "::error::لم يتم العثور على icon.png"
+            exit 1
+          fi
+
+          cp "$ICON_FILE" .build-input/icon.png
+
+          GOOGLE_FILE=$(find . -maxdepth 4 -type f -name "google-services.json" \
+            -not -path "./.git/*" | head -n 1)
+
+          if [ -z "$GOOGLE_FILE" ]; then
+            GOOGLE_FILE=$(find extracted -type f -name "google-services.json" 2>/dev/null | head -n 1)
+          fi
+
+          if [ -z "$GOOGLE_FILE" ]; then
+            echo "::error::لم يتم العثور على google-services.json"
+            exit 1
+          fi
+
+          cp "$GOOGLE_FILE" .build-input/google-services.json
+
+          python3 - <<'PY'
+          import json
+          import os
+
+          with open('.build-input/google-services.json', encoding='utf-8') as f:
+              data = json.load(f)
+
+          app_id = os.environ['APP_ID']
+
+          valid = any(
+              c.get('client_info', {})
+               .get('android_client_info', {})
+               .get('package_name') == app_id
+              for c in data.get('client', [])
+          )
+
+          if not valid:
+              raise SystemExit(
+                  'google-services.json لا يحتوي على الحزمة الصحيحة: ' + app_id
+              )
+
+          print('Firebase configuration verified.')
+          PY
+
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::أضف KEYSTORE_BASE64 و KEYSTORE_PASSWORD في GitHub Secrets"
+            exit 1
+          fi
+
+          echo "All required files verified successfully."
+
+      # 3. إعداد Node.js
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - uses: actions/setup-java@v4
+      # 4. إعداد Java
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
+      # 5. تثبيت ImageMagick لحل مشكلة convert
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          convert -version
+
+      # 6. إنشاء مشروع Capacitor
       - name: Create Capacitor project
+        shell: bash
         run: |
           mkdir -p app/www app/assets
-          cp index.html app/www/index.html
+
+          cp .build-input/index.html app/www/index.html
+          cp .build-input/icon.png app/assets/icon-only.png
+          cp .build-input/google-services.json app/
+
           python3 - <<'PY'
           import os
-          p='app/www/index.html'
-          s=open(p,encoding='utf-8').read()
-          s=s.replace('__APP_LINK__',os.environ['APP_LINK'])
-          open(p,'w',encoding='utf-8').write(s)
-          PY
-          cp google-services.json app/
-          cd app
-          npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/app@7 @capacitor/push-notifications@7 @capacitor/local-notifications@7
-          npm install -D @capacitor/cli@7 @capacitor/assets@3
-          cat > capacitor.config.json <<JSON
-          {"appId":"$APP_ID","appName":"$APP_NAME","webDir":"www"}
-          JSON
-          npx cap add android
-          cp google-services.json android/app/
 
+          p = 'app/www/index.html'
+
+          with open(p, encoding='utf-8') as f:
+              s = f.read()
+
+          s = s.replace('__APP_LINK__', os.environ['APP_LINK'])
+
+          with open(p, 'w', encoding='utf-8') as f:
+              f.write(s)
+          PY
+
+          cd app
+
+          npm init -y
+
+          npm install \
+            @capacitor/core@7 \
+            @capacitor/android@7 \
+            @capacitor/app@7 \
+            @capacitor/push-notifications@7 \
+            @capacitor/local-notifications@7
+
+          npm install -D \
+            @capacitor/cli@7 \
+            @capacitor/assets@3
+
+          cat > capacitor.config.json <<JSON
+          {
+            "appId": "$APP_ID",
+            "appName": "$APP_NAME",
+            "webDir": "www"
+          }
+          JSON
+
+          npx cap add android
+
+          cp google-services.json android/app/google-services.json
+
+      # 7. إعداد الأيقونات ورقم الإصدار
       - name: Icons and version
         working-directory: app
+        shell: bash
         run: |
-          convert ../icon.png -resize 1024x1024! assets/icon-only.png
+          convert assets/icon-only.png \
+            -resize 1024x1024! \
+            /tmp/dabbirha-icon.png
+
+          mv /tmp/dabbirha-icon.png assets/icon-only.png
+
           cp assets/icon-only.png assets/icon-foreground.png
-          convert -size 1024x1024 xc:"#012059" assets/icon-background.png
+
+          convert -size 1024x1024 \
+            xc:"#012059" \
+            assets/icon-background.png
+
           npx capacitor-assets generate --android
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+
+          python3 - <<'PY'
+          import re
+
+          p = 'android/app/build.gradle'
+
+          with open(p, encoding='utf-8') as f:
+              s = f.read()
+
+          s = re.sub(
+              r'versionCode\s+\d+',
+              'versionCode ' + '${{ github.run_number }}',
+              s
+          )
+
+          s = re.sub(
+              r'versionName\s+["\'][^"\']+["\']',
+              'versionName "1.0.${{ github.run_number }}"',
+              s
+          )
+
+          with open(p, 'w', encoding='utf-8') as f:
+              f.write(s)
+          PY
+
           npx cap sync android
 
+      # 8. بناء APK
       - name: Build APK
         working-directory: app/android
-        run: ./gradlew assembleRelease --no-daemon
-
-      - name: Sign APK
         run: |
-          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
-          ALIAS=$(keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass:env KEYSTORE_PASSWORD | sed -n 's/^Alias name: //p' | head -n1)
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
-          "$BT/zipalign" -f -p 4 app/android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
-            --out dabbirha.apk aligned.apk
-          "$BT/apksigner" verify dabbirha.apk
-          rm "$RUNNER_TEMP/release.jks"
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
 
+      # 9. توقيع APK
+      - name: Sign APK
+        shell: bash
+        run: |
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d \
+            > "$RUNNER_TEMP/release.jks"
+
+          ALIAS=$(keytool -list -v \
+            -keystore "$RUNNER_TEMP/release.jks" \
+            -storepass:env KEYSTORE_PASSWORD \
+            | sed -n 's/^Alias name: //p' | head -n1)
+
+          if [ -z "$ALIAS" ]; then
+            echo "::error::تعذر العثور على Alias داخل ملف التوقيع"
+            exit 1
+          fi
+
+          if [ -z "$KEY_PASSWORD" ]; then
+            export KEY_PASSWORD="$KEYSTORE_PASSWORD"
+          fi
+
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+
+          "$BT/zipalign" -f -p 4 \
+            app/android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            aligned.apk
+
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.jks" \
+            --ks-key-alias "$ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out dabbirha.apk \
+            aligned.apk
+
+          "$BT/apksigner" verify dabbirha.apk
+
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      # 10. نشر الإصدار على GitHub
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}-${{ github.run_attempt }}" dabbirha.apk \
-            --title "دبّرها 1.0.${{ github.run_number }}" --notes "رابط التحميل: $APP_LINK" --latest
+          gh release create \
+            "v1.0.${{ github.run_number }}-${{ github.run_attempt }}" \
+            dabbirha.apk \
+            --title "دبّرها 1.0.${{ github.run_number }}" \
+            --notes "تحديث جديد لتطبيق دبّرها" \
+            --latest
