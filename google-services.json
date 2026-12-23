@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "315123040017",
+    "project_id": "dabbirha-ff574",
+    "storage_bucket": "dabbirha-ff574.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:315123040017:android:a32f4bd8575368142756b0",
+        "android_client_info": {
+          "package_name": "ly.dabbirha.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNxGbmANcu1nygvcgJt1Y0mZBLNT4DtUE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
