@@ -28,29 +28,11 @@ function read(r,ttl,body,o){var key=r+body,c=C[key];
  var p=new Promise(function(ok,no){Q.push({r:r,b:b,key:key,ok:ok,no:no});if(!T)T=setTimeout(flush,250)});
  C[key]={t:Date.now(),p:p};return p.then(reply)}
 document.addEventListener("visibilitychange",function(){if(document.hidden)hidAt=Date.now();else if(Date.now()-hidAt>6e4)C={}});
-function askPin(msg){return new Promise(function(res){var d=document.createElement("div");d.dir="rtl";
- d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px";
- d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#0f172a);border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center"><p></p><input inputmode="numeric" maxlength="4" style="width:150px;font-size:28px;text-align:center;letter-spacing:10px;direction:ltr;padding:8px;border-radius:10px;border:1px solid #94a3b8"><button type="button" style="display:block;width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:inherit">متابعة</button><a style="display:block;margin-top:12px;opacity:.7">إلغاء</a></div>';
- d.querySelector("p").textContent=msg;var i=d.querySelector("input");
- i.oninput=function(){i.value=i.value.replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,"")};
- d.querySelector("button").onclick=function(){if(i.value.length==4){d.remove();res(i.value)}};
- d.querySelector("a").onclick=function(){d.remove();res(null)};document.body.appendChild(d);i.focus()})}
-function creg(u,o){return F(u,o).then(function(r){return r.json()}).then(function(j){
- if(!j.pin)return reply(j);
- if(j.error=="locked")return askNote("محاولات كثيرة. انتظر ربع ساعة أو اطلب من الإدارة نقل الحساب.",j);
- return askPin((j.error=="bad"?"الرمز غير صحيح. ":"")+"أدخل رمز العودة (4 أرقام). إن نسيته تواصل مع الإدارة.").then(function(pin){
-  if(!pin)return reply(j);var b=JSON.parse(o.body);b.pin=pin;return creg(u,Object.assign({},o,{body:JSON.stringify(b)}))})})}
-function askNote(m,j){alert(m);return reply(j)}
-function logout(u,o){return askPin("اختر رمزاً من 4 أرقام، ستحتاجه عند العودة إلى حسابك.").then(function(pin){
- if(!pin)return F(u,o);var b=JSON.parse(o.body);b.pin=pin;
- return F(B+"app2/cpin",Object.assign({},o,{body:JSON.stringify(b)})).then(function(r){return r.json()}).then(function(j){if(!j.ok)alert("تعذّر حفظ الرمز");return F(u,o)})})}
 window.fetch=function(u,o){
  if(typeof u!="string"||u.indexOf(B)!=0||!o||o.method!="POST")return F(u,o);
  var path=u.slice(B.length).split("?")[0],m=R[path];
  if(m)return read(m[0],m[1],o.body||"{}",o);
- if(path=="app2/creg"){C={};return creg(u,o)}
- if(path=="api/logout"){C={};return logout(u,o)}
- if(path!="join"&&path!="app2/csave")C={};
+   if(path!="join"&&path!="app2/csave")C={};
  return F(u,o)};
 })();
 </script>
@@ -307,7 +289,7 @@ textarea.in{resize:none}
     <div class="li" id="trmRow" style="cursor:pointer"><span class="lic"><span class="ic" data-i="shield" data-s="20"></span></span><span>الشروط وسياسة الخصوصية</span></div>
   </div>
   <button class="btn alt out" id="logout" style="display:none"><span class="ic" data-i="out" data-s="18"></span> تسجيل الخروج</button>
-  <p class="note" id="verNote" style="text-align:center;user-select:none;-webkit-user-select:none">الإصدار 1.0</p>
+  <p class="note" id="verNote" style="text-align:center;user-select:none;-webkit-user-select:none">الإصدار 1.0<br>جميع الحقوق محفوظة © المبروك أحمد المبروك</p>
 </section>
 
 <section class="screen" id="dash">
@@ -571,7 +553,7 @@ function adIll(k){if(k=="castle")return CASTLE;var o=ILL[k]||ILL.userplus;return
 function adWide(k){var o=ILL[k];if(!o)return false;var v=o.vb.split(" ");return +v[2]/+v[3]>1.5}
 function adDt(i){var h="";for(var k=0;k<3;k++)h+="<i"+(k==i%3?' class="on"':"")+"></i>";return '<div class="dots2">'+h+"</div>"}
 /* لوحة التطبيق الثابتة: تبقى دائماً حتى لو أُجّرت بقية اللوحات */
-var APP_LINK_URL="__APP_LINK__"; if(APP_LINK_URL.indexOf("__")===0)APP_LINK_URL=""; /* يضع بناء التطبيق رابط التحميل هنا تلقائياً؛ وفي المتصفح يبقى فارغاً */
+var APP_LINK_URL="__APP_LINK__"; if(APP_LINK_URL.indexOf("__")===0)APP_LINK_URL="https://ggg274766-sketch.github.io/dabbirha-../"; /* يضع بناء التطبيق رابط التحميل هنا تلقائياً؛ وفي المتصفح يبقى فارغاً */
 var APP_FIX={t:"أعلن عن خدماتك هنا",get s(){return "وصّل اسمك إلى كل بيت في "+cityName},g:"castle",c:"linear-gradient(135deg,#2B6CF0,#0B3B9E)",x:"",b:"",k:"fix"};
 /* مجموعات الأيام: كل يوم مجموعة، والدورة 5 أيام */
 var APP=[
@@ -944,7 +926,7 @@ function H(s){if(!(window.crypto&&crypto.subtle))return Promise.resolve(shaJS(s)
 function cred(ph){try{return JSON.parse(localStorage.getItem("dbp_"+ph))}catch(e){return null}}
 function md(h){var o=document.createElement("div");o.style.cssText=OVS;o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:1.25rem;padding:1.5rem 1.25rem;width:88%;max-width:22rem;text-align:start">'+h+'</div>';document.body.appendChild(o);return o}
 function curP(c){return nph(c?$("cPhone").value:$("phone").value)}
-function after(c){var ph=curP(c);if(c&&!cred(ph)){setPw(c,ph,function(){done(c)})}else done(c)}
+function after(c){done(c)}
 function setPw(c,ph,cb){var o=md('<h5 style="margin:0 0 0.5rem;font-size:1.125rem">أنشئ كلمة مرور لحسابك</h5><p class="note" style="color:#B45309;font-weight:700">احفظ كلمة المرور الأصلية جيداً، فهي طريقك الأسهل للدخول.</p><p class="note" style="color:#B91C1C;font-weight:700">تنبيه: من يعرف كلمة المرور مع رقم هاتفك يستطيع الدخول إلى حسابك من أي جهاز، فلا تشاركها مع أحد.</p><input class="in" id="sp1" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)"><input class="in" id="sp2" type="password" placeholder="أعد كتابتها" style="margin-top:0.5rem"><button class="btn" id="spGo" type="button" style="margin-top:0.75rem">حفظ ومتابعة</button>');
   $("spGo").onclick=function(){var a=$("sp1").value,b=$("sp2").value;
     if(a.length<6){toast("كلمة المرور قصيرة: 6 أحرف على الأقل");return}
@@ -961,7 +943,7 @@ function isPro(ph){return !!(uData(ph).p&&cred(ph))}
 function custOk(ph,nm){var j=jGet();if(j&&j.kind=="customer"&&j.phone==ph&&j.status=="done")return true;jAsk("customer",ph,nm,"زبون");return false}
 function custIn(j){$("cust").classList.add("hide");if(RO){RO.remove();RO=null}WANT="c";$("phone").value="0"+j.phone;$("uname").value=j.name;start(0)}
 function start(c){var ph=curP(c);if(c){if(ph===curPhone||custOk(ph,$("cName").value.trim()))done(c);return}
-  if((isPro(ph)&&WANT!="c")||cred(ph)){pwLogin(c,ph,cred(ph));return}
+  if(isPro(ph)){pwLogin(c,ph,cred(ph));return}
   var a=uData(ph);if(a.c||a.p){if(WANT=="c"){try{var dd=JSON.parse(ls("dbr_"+ph));dd.acct=dd.acct||{};if(!dd.acct.c)dd.acct.c={phone:ph,name:(dd.acct.p||{}).name||$("uname").value.trim()};dd.mode="c";ls("dbr_"+ph,JSON.stringify(dd))}catch(e){}}ls("dbr_cur",ph);if(WANT=="p"&&!a.p)ls("wantp","1");location.reload();return}if(WANT!="p"&&!custOk(ph,$("uname").value.trim()))return;done(c);
   var n=0,t=setInterval(function(){if(!$("st3").classList.contains("hide")){clearInterval(t);$(WANT=="p"?"roleP":"roleC").click();$("st3").classList.add("hide");$("st1").classList.remove("hide");$("lgP").textContent="أدخل اسمك ورقم هاتفك للمتابعة."}else if(++n>50)clearInterval(t)},100)}
 var WANT="c",RO=null;
@@ -1006,7 +988,7 @@ function jShow(){jClose();var j=jGet();if(!j||j.status=="done")return;var pv=j.k
   if(x)$("jX").onclick=function(){jClose();if(!pv)return;if(dr){j.status="unsent";jSet(j);jPoll();toast("أُرسل طلبك إلى الإدارة")}$("wiz").classList.add("hide");if(!acct.c){var u=acct.p||lg;acct.c={phone:curPhone,name:u.name};save();enter("c")}else setMode("c",true)};
   $("jGo").onclick=function(){if(no||dr||bad){j.status="unsent";jSet(j);jShow();jPoll();return}if(!ok)return;
     jClose();function fin(){j.status="done";jSet(j);if(j.kind=="customer"){custIn(j);return}if(j.kind=="sub"){sbLeads();return}if(j.kind=="reset"){ls("dbr_cur",j.phone);location.reload();return}$("wiz").classList.add("hide");try{var s=JSON.parse(ls("dbs_"+j.phone));if(s){s.p=0;ls("dbs_"+j.phone,JSON.stringify(s))}}catch(e){}window.sbLast=0;enter("p");offer()}
-    if(j.kind!="sub"&&j.kind!="ad"&&(j.kind=="reset"||j.kind=="provider"||!cred(j.phone))){setPw(0,j.phone,fin);if(j.kind=="customer"){var m=document.body.lastElementChild,s=document.createElement("button");s.type="button";s.className="btn alt";s.textContent="تخطي الآن";s.onclick=function(){m.remove();fin()};$("spGo").parentNode.appendChild(s)}if(pv)document.body.lastElementChild.style.background="var(--bg,#F1F5F9)"}else fin()};
+    if(j.kind=="reset"||j.kind=="provider"){setPw(0,j.phone,fin);if(pv)document.body.lastElementChild.style.background="var(--bg,#F1F5F9)"}else fin()};
   if(wait)JT=setInterval(jPoll,30000)}
 function jPoll(manual){var j=jGet();if(!j||j.status=="done"||j.status=="draft"||j.status=="blocked")return;var send=j.status=="unsent";if(send){if(window.jBusy&&Date.now()-window.jBusy<15000)return;window.jBusy=Date.now()}
   var acc="";try{acc=JSON.parse(ls("dbs_"+j.phone)).token||""}catch(e){}
@@ -1018,8 +1000,8 @@ function lShow(){if(LO)return;LO=md('<h5 style="margin:0 0 .75rem;font-size:1.12
   function acc(){var ph=nph($("lP").value),u=uData(ph);if(!u.c&&!u.p){toast("أدخل اسمك ورقمك في الشاشة الأولى ليُسترجع حسابك من الخادم");try{LO.remove();LO=null}catch(e){}return}return{ph:ph,cr:cred(ph)}}
   function go(ph){ls("dbr_cur",ph);location.reload()}
   $("lN").onclick=function(){LO.remove();LO=null;roles()};
-  $("lF").onclick=function(){var a=acc();if(!a)return;if(a.cr)forgot(a.ph);else go(a.ph)};
-  $("lGo").onclick=function(){var a=acc();if(!a)return;if(!a.cr){go(a.ph);return}H(a.cr.s+$("lW").value).then(function(h){if(h!=a.cr.p){toast("كلمة المرور غير صحيحة");return}go(a.ph)})}}
+  $("lF").onclick=function(){var a=acc();if(!a)return;if(a.cr&&isPro(a.ph))forgot(a.ph);else go(a.ph)};
+  $("lGo").onclick=function(){var a=acc();if(!a)return;if(!a.cr||!isPro(a.ph)){go(a.ph);return}H(a.cr.s+$("lW").value).then(function(h){if(h!=a.cr.p){toast("كلمة المرور غير صحيحة");return}go(a.ph)})}}
 function forgot(ph){var d={};try{d=JSON.parse(ls("dbr_"+ph))||{}}catch(e){}var a=d.acct||{},u=a.p||a.c||{};jAsk("reset",ph,u.name||"مستخدم","نسيت كلمة المرور")}
 setTimeout(function(){
     $("wDays").insertAdjacentHTML("afterend",'<p id="wdErr" style="color:var(--closed);font-weight:700;display:none;margin:.25rem 0">هذا الحقل مطلوب: اختر يوماً واحداً على الأقل.</p>');$("wDays").addEventListener("click",function(){$("wdErr").style.display="none"});
@@ -2224,7 +2206,7 @@ setInterval(function(){var r=$("specRow");if(r)r.style.display=(mode=="c")?"":"n
 var DBR_OWNER="",DBR_CONTACT=""; /* اسم المالك ووسيلة التواصل: تظهران في صفحة الملكية إن كُتبتا */
 (function(){
   var tr=$("trmRow");
-  if(tr){tr.insertAdjacentHTML("beforebegin",'<div class="li" id="shareRow" style="cursor:pointer"><span class="lic">'+ic("globe",20)+'</span><span>شارك التطبيق</span></div>');
+  if(tr){tr.insertAdjacentHTML("beforebegin",'<div class="li" id="shareRow" style="cursor:pointer"><span class="lic">'+ic("share",20)+'</span><span>شارك التطبيق</span></div>');
     $("shareRow").onclick=function(){
       var L=window.APP_LINK_URL||"";
       var o=rcOv('<h5 style="margin:0 0 .5rem;font-size:1.125rem;text-align:center">شارك دبّرها</h5><p class="note" style="text-align:center">أرسل رابط التطبيق لمن تحب</p><div id="shL" dir="ltr" style="word-break:break-all;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.35);border-radius:.75rem;padding:.6rem .75rem;font-size:.8rem;margin-bottom:.75rem;user-select:all;-webkit-user-select:all"></div><button class="btn" id="shW" type="button">إرسال عبر واتساب</button><button class="btn alt" id="shC" type="button">نسخ الرابط</button><button class="btn alt" id="shX" type="button">إغلاق</button>');
@@ -2334,9 +2316,9 @@ var c=e.target.closest("[data-cp]");if(c){var v=c.dataset.cp,ok=function(){toast
 var SITE=window.APP_LINK_URL||"",BUILD=parseInt("__APP_BUILD__",10)||0;
 /* المشاركة: تفتح خيارات الهاتف مباشرة برابط موقع التثبيت */
 function share(){
-var d={title:"دبّرها",text:"دبّرها: تطبيق يوصلك بمقدمي الخدمات"};if(SITE)d.url=SITE;
+var d={title:"دبّرها",url:SITE};
 var P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
-if(P)P.share(d).catch(function(){});else if(navigator.share)navigator.share(d).catch(function(){});else toast("المشاركة تعمل داخل التطبيق على الهاتف")}
+if(P)P.share(d).catch(function(){});else if(navigator.share)navigator.share(d).catch(function(){});else window.open("https://wa.me/?text="+encodeURIComponent(SITE),"_blank")}
 window.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest('[data-ad="share"],#shareRow,.li');if(!t)return;
 if(t.matches(".li")&&t.id!="shareRow"&&t.textContent.indexOf("شارك التطبيق")<0)return;e.stopPropagation();e.preventDefault();share()},true);
 [].forEach.call(document.querySelectorAll(".li"),function(x){if(x.textContent.trim()=="شارك التطبيق مع أصدقائك"&&document.getElementById("shareRow"))x.style.display="none"});
@@ -2409,11 +2391,16 @@ xf("spec_new",{phone:ph,name:(lg&&lg.name)||(acct.c&&acct.c.name)||"",token:cuDi
 <script>(function(){
 var TEL="0943365801";
 function lat(v){return v.replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632})}
-var ph=/^(phone|cPhone|lP)$/;
-/* صوت الخطأ عند خانة غير صحيحة */
-window.addEventListener("beforeinput",function(e){var i=e.target;if(!ph.test(i.id)||!e.data)return;
-var v=lat(i.value.slice(0,i.selectionStart==null?i.value.length:i.selectionStart)+e.data).replace(/\D/g,"");
-if(/^0(?!9)\d|^09[05-9]|^[05-8]|^9[05-9]/.test(v.replace(/^09$/,"")))snd("err")},true);
+var ph=/^(phone|cPhone|lP|xlP)$/;
+/* خانة الهاتف: الرقم الخاطئ يظهر ويوقف الكتابة حتى يُحذف، مع نقرة للصحيح ونغمة خطأ */
+var KC;function klik(bad){if(!sndOn)return;try{KC=KC||new(window.AudioContext||window.webkitAudioContext)();KC.resume();(bad?[[330,0],[220,.09]]:[[1800,0]]).forEach(function(x){var o=KC.createOscillator(),g=KC.createGain(),t=KC.currentTime+x[1],d=bad?.07:.04;o.type="triangle";o.frequency.setValueAtTime(x[0],t);o.frequency.exponentialRampToValueAtTime(x[0]*(bad?.8:.5),t+d*.75);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(bad?.2:.12,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(KC.destination);o.start(t);o.stop(t+d+.01)})}catch(e){}}
+function okNum(v){var n=0;while(n<v.length&&n<10&&/^(0(9([1-4]\d*)?)?)$/.test(v.slice(0,n+1)))n++;return v.slice(0,n<10?n+1:10)}
+window.addEventListener("input",function(e){var i=e.target;if(!ph.test(i.id))return;
+var r=lat(i.value).replace(/\D/g,""),v=r.replace(/^(00)?218(?=9)/,"0").replace(/^9(?=[1-4]\d{7}$)/,"09"),g=okNum(v);
+var no=g!==v;if(no||v!==r)i.value=i.id=="lP"?g:fi(g);var wrong=!/^(0(9([1-4]\d*)?)?)?$/.test(g);if(wrong&&(i.id=="lP"||i.id=="xlP"))toast("يجب أن يبدأ الرقم بـ 091 أو 092 أو 093 أو 094");if(no||wrong)klik(true);else if(e.inputType&&e.inputType.indexOf("delete")!=0)klik(false)},true);
+/* هزة بسيطة عند بلوغ 15 رقماً في رقم الحساب */
+var bn=0;window.addEventListener("input",function(e){var i=e.target;if(!i.matches||!i.matches("[data-bin]"))return;var n=lat(i.value).replace(/\D/g,"").length;if(n==15&&bn<15&&navigator.vibrate)navigator.vibrate(80);bn=n},true);
+window.addEventListener("focus",function(e){var i=e.target;if(i.matches&&i.matches("[data-bin]"))bn=lat(i.value).replace(/\D/g,"").length},true);
 /* إغلاق لوحة المفاتيح بعد آخر رقم */
 window.addEventListener("input",function(e){var i=e.target;if(ph.test(i.id)&&/^(09[1-4]\d{7}|9[1-4]\d{7}|[1-4]\d{7})$/.test(lat(i.value).replace(/\s/g,"")))setTimeout(function(){i.blur()},60)});
 /* صوت الدخول: بعد ضغطة المستخدم فقط */
@@ -2422,8 +2409,8 @@ var _en=enter;enter=function(m){_en(m);if(Date.now()-tap<120000){tap=0;snd("logi
 /* التواصل مع الإدارة */
 DBR_OWNER="المبروك أحمد المبروك";DBR_CONTACT=TEL;
 window.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".li");if(!t||t.textContent.indexOf("تواصل مع الدعم")<0)return;e.stopPropagation();
-var o=rcOv('<h5 style="margin:0 0 .75rem;text-align:center;font-size:1.125rem">تواصل مع الإدارة</h5><p class="note" dir="ltr" style="text-align:center;font-size:1.25rem">'+TEL+'</p><button class="btn" type="button">اتصال</button><button class="btn" type="button">واتساب</button><button class="btn alt" type="button">إغلاق</button>');
-var b=o.querySelectorAll("button");b[0].onclick=function(){location.href="tel:"+TEL};b[1].onclick=function(){window.open("https://wa.me/218"+TEL.slice(1),"_blank")};b[2].onclick=function(){o.remove()}},true);
+var o=rcOv('<h5 style="margin:0 0 .75rem;text-align:center;font-size:1.125rem">تواصل مع الإدارة</h5><p class="note" dir="ltr" style="text-align:center;font-size:1.25rem">'+TEL+'</p><button class="btn" type="button">واتساب</button><button class="btn alt" type="button">إغلاق</button>');
+var b=o.querySelectorAll("button");b[0].onclick=function(){window.open("https://wa.me/218"+TEL.slice(1),"_blank")};b[1].onclick=function(){o.remove()}},true);
 })();</script>
 <script>(function(){
 var U="https://kuqirgtzgspozddtzqai.supabase.co/functions/v1/acct/";
