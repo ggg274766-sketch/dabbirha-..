@@ -2,11 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <script>
+try{if(localStorage.getItem("wipe")!="20261225"){localStorage.clear();sessionStorage.clear();try{indexedDB.deleteDatabase("dbimg")}catch(e){}localStorage.setItem("wipe","20261225")}}catch(e){}
+</script>
+<script>
 /* دبّرها: تجميع القراءات في sync، حفظ الصور، ورمز الزبون */
 (function(){
 var F=window.fetch.bind(window),B="https://kuqirgtzgspozddtzqai.supabase.co/functions/v1/";
-var R={"api/providers":["providers",3e5],"api/ads":["ads",3e5],"app2/specialties":["specialties",3e5],"extra/stats":["stats",3e5],"app2/status":["status",3e5],"app2/notifs":["notifs",3e5],"api/leads":["leads",3e5],"xfer/peek":["peek",3e4],"acct/pull":["pull",3e5]};
-var C={},Q=[],T=0,IMG={},db=null,hidAt=0;
+var R={"api/providers":["providers",3e5],"api/ads":["ads",3e5],"app2/specialties":["specialties",3e4],"extra/stats":["stats",3e5],"app2/status":["status",3e5],"app2/notifs":["notifs",3e5],"api/leads":["leads",3e5],"xfer/peek":["peek",3e4],"acct/pull":["pull",3e5]};
+var C={},Q=[],T=0,IMG={},db=null,hidAt=0;window.dbClear=function(){C={}};
 function reply(j){return new Response(JSON.stringify(j),{status:200,headers:{"Content-Type":"application/json"}})}
 var ready=new Promise(function(done){setTimeout(done,1500);try{var o=indexedDB.open("dbimg",1);
  o.onupgradeneeded=function(){o.result.createObjectStore("k")};o.onerror=done;
@@ -634,7 +637,7 @@ function adEnd(cancel){if(!adD)return;var d=adD,w=adBox.offsetWidth;adD=null;
 adBox.addEventListener("pointerup",function(){adEnd(false)});
 adBox.addEventListener("pointercancel",function(){adEnd(true)});
 function showSheet(){$("sheet").classList.remove("hide","closedp");$("sheet").querySelector(".sh").scrollTop=0}
-function openAd(i){var a=AD[i];if(a.pid!=null){openSheet(a.pid);return}if(a.k=="fix"){if(!acct.p){toast("سجّل كمقدم خدمة أولاً لتتمكن من الإعلان");openWiz("me")}else $("reqAd").onclick();return}if(a.k&&a.k.indexOf("cat:")==0){cur=a.k.slice(4);scope="all";Array.prototype.forEach.call($("scopeSeg").children,function(x){x.classList.toggle("on",x.dataset.v=="all")});drawCats();drawAll();$("list").scrollIntoView({behavior:"smooth"});return}
+function openAd(i){var a=AD[i];if(a.pid!=null){openSheet(a.pid);return}if(a.k=="fix"){if(!acct.p){toast("سجّل كمقدم خدمة أولاً لتتمكن من الإعلان");openWiz("me")}else $("reqAd").onclick();return}if(a.k&&a.k.indexOf("cat:")==0){var k=a.k.slice(4);if(!pros.some(function(p){return p.c==k&&shown(p)})){toast("لا يتوفر مقدم خدمة لهذا التخصص حالياً");return}cur=k;scope="all";Array.prototype.forEach.call($("scopeSeg").children,function(x){x.classList.toggle("on",x.dataset.v=="all")});drawCats();drawAll();$("list").scrollIntoView({behavior:"smooth"});return}
   $("shBody").innerHTML='<div class="slide" style="background:'+a.c+';border-radius:1.125rem"><h2>'+a.t+'</h2><p>'+a.s+'</p></div><p class="note" style="font-size:0.9375rem;color:var(--ink);margin:0.875rem 0 0.25rem">'+a.x+'</p>'
   +(a.k=="wa"?'<a class="btn" target="_blank" href="https://wa.me/'+ADMIN+'">'+a.b+'</a>':'<button class="btn" data-ad="'+a.k+'">'+a.b+'</button>');
   showSheet()}
@@ -955,9 +958,11 @@ function bkLogin(c,ph,cr){var o=md('<h5 style="margin:0 0 0.75rem;font-size:1.12
   $("bkGo").onclick=function(){H(cr.s+$("bkI").value).then(function(h){if(h==cr.b){o.remove();toast("تم التحقق. عيّن كلمة مرور جديدة");setPw(c,ph,function(){done(c)})}else toast("الكلمة الاحتياطية غير صحيحة")})}}
 function uData(ph){try{return JSON.parse(ls("dbr_"+ph)).acct||{}}catch(e){return {}}}
 function isPro(ph){return !!(uData(ph).p&&cred(ph))}
-function start(c){var ph=curP(c);if(c){done(c);return}
-  if(isPro(ph)&&WANT!="c"){pwLogin(c,ph,cred(ph));return}
-  var a=uData(ph);if(a.c||a.p){if(WANT=="c"){try{var dd=JSON.parse(ls("dbr_"+ph));dd.acct=dd.acct||{};if(!dd.acct.c)dd.acct.c={phone:ph,name:(dd.acct.p||{}).name||$("uname").value.trim()};dd.mode="c";ls("dbr_"+ph,JSON.stringify(dd))}catch(e){}}ls("dbr_cur",ph);if(WANT=="p"&&!a.p)ls("wantp","1");location.reload();return}done(c);
+function custOk(ph,nm){var j=jGet();if(j&&j.kind=="customer"&&j.phone==ph&&j.status=="done")return true;jAsk("customer",ph,nm,"زبون");return false}
+function custIn(j){$("cust").classList.add("hide");if(RO){RO.remove();RO=null}WANT="c";$("phone").value="0"+j.phone;$("uname").value=j.name;start(0)}
+function start(c){var ph=curP(c);if(c){if(ph===curPhone||custOk(ph,$("cName").value.trim()))done(c);return}
+  if((isPro(ph)&&WANT!="c")||cred(ph)){pwLogin(c,ph,cred(ph));return}
+  var a=uData(ph);if(a.c||a.p){if(WANT=="c"){try{var dd=JSON.parse(ls("dbr_"+ph));dd.acct=dd.acct||{};if(!dd.acct.c)dd.acct.c={phone:ph,name:(dd.acct.p||{}).name||$("uname").value.trim()};dd.mode="c";ls("dbr_"+ph,JSON.stringify(dd))}catch(e){}}ls("dbr_cur",ph);if(WANT=="p"&&!a.p)ls("wantp","1");location.reload();return}if(WANT!="p"&&!custOk(ph,$("uname").value.trim()))return;done(c);
   var n=0,t=setInterval(function(){if(!$("st3").classList.contains("hide")){clearInterval(t);$(WANT=="p"?"roleP":"roleC").click();$("st3").classList.add("hide");$("st1").classList.remove("hide");$("lgP").textContent="أدخل اسمك ورقم هاتفك للمتابعة."}else if(++n>50)clearInterval(t)},100)}
 var WANT="c",RO=null;
 function roles(){if(RO)return;RO=document.createElement("div");RO.id="roleScr";
@@ -992,25 +997,25 @@ window.jPend=function(){var j=jGet();return !!(j&&j.kind=="provider"&&j.phone==c
 function jAsk(kind,ph,name,info){var o=jGet()||{};jSet({kind:kind,phone:ph,name:name,info:info,token:o.phone==ph&&o.kind==kind&&o.token?o.token:jTk(kind,ph),status:"unsent"});jShow();jPoll()}
 function jClose(){clearInterval(JT);if(JO){JO.remove();JO=null}}
 function jShow(){jClose();var j=jGet();if(!j||j.status=="done")return;var pv=j.kind=="provider",dr=j.status=="draft",ok=j.status=="approved",no=j.status=="rejected",bad=j.status=="blocked",wait=!dr&&!ok&&!no&&!bad,
-    title=ok?"تمت الموافقة":no?"لم تتم الموافقة على طلبك":bad?"لم يصل طلبك إلى الإدارة":dr?"لم يُرسل طلبك بعد":pv?"في انتظار الموافقة":"بانتظار موافقة الإدارة",
+    title=ok?(j.kind=="customer"?"تمت الموافقة من الإدارة":"تمت الموافقة"):no?"لم تتم الموافقة على طلبك":bad?"لم يصل طلبك إلى الإدارة":dr?"لم يُرسل طلبك بعد":pv?"في انتظار الموافقة":"بانتظار موافقة الإدارة",
     note=bad?(j.why||"رفض الخادم الطلب."):dr?"اضغط تحقق لإرسال بياناتك إلى الإدارة.":ok?(pv?"اضغط متابعة. بعد ذلك قد يتأخر ظهور ملفك للزبائن دقيقة أو دقيقتين، وهذا طبيعي.":"اضغط متابعة."):no?"تواصل مع الإدارة ثم أعد إرسال الطلب.":j.status=="unsent"?"جارٍ إرسال الطلب. تأكد من اتصالك بالإنترنت.":"سيعمل زر المتابعة عند وصول الموافقة.",
     mark=ok?'<div style="width:4.5rem;height:4.5rem;margin:0 auto .75rem;border-radius:50%;background:#16A34A;color:#fff;font-size:2.5rem;font-weight:800;line-height:4.5rem;text-align:center">✓</div>':"",
     main=bad?"إعادة المحاولة":dr?"تحقق":no?"إعادة إرسال الطلب":"متابعة",x=ok&&!pv?"":pv?"استخدام التطبيق كزبون":ok?"":"إغلاق";
-  JO=md(mark+'<h5 style="margin:0 0 .75rem;font-size:1.25rem;text-align:center'+(ok?';color:#16A34A':'')+'">'+title+'</h5><p class="note" style="text-align:center">'+note+(wait?'<br>تتم المراجعة غالباً خلال 60 دقيقة، وساعتين كحد أقصى في أوقات العمل.':'')+'</p><button class="btn" id="jGo" type="button"'+(wait?' disabled':'')+'>'+main+'</button>'+(x?'<button class="btn alt" id="jX" type="button">'+x+'</button>':''));
+  JO=md(mark+'<h5 style="margin:0 0 .75rem;font-size:1.25rem;text-align:center'+(ok?';color:#16A34A':'')+'">'+title+'</h5><p class="note" style="text-align:center">'+note+(wait?(j.kind=="customer"?'<br>تتم المراجعة خلال 30 دقيقة كحد أقصى.':'<br>تتم المراجعة غالباً خلال 60 دقيقة، وساعتين كحد أقصى في أوقات العمل.'):'')+'</p><button class="btn" id="jGo" type="button"'+(wait?' disabled':'')+'>'+main+'</button>'+(x?'<button class="btn alt" id="jX" type="button">'+x+'</button>':''));
   if(pv)JO.style.background="var(--bg,#F1F5F9)";
   if(x)$("jX").onclick=function(){jClose();if(!pv)return;if(dr){j.status="unsent";jSet(j);jPoll();toast("أُرسل طلبك إلى الإدارة")}$("wiz").classList.add("hide");if(!acct.c){var u=acct.p||lg;acct.c={phone:curPhone,name:u.name};save();enter("c")}else setMode("c",true)};
   $("jGo").onclick=function(){if(no||dr||bad){j.status="unsent";jSet(j);jShow();jPoll();return}if(!ok)return;
-    jClose();function fin(){j.status="done";jSet(j);if(j.kind=="sub"){sbLeads();return}if(j.kind=="reset"){ls("dbr_cur",j.phone);location.reload();return}$("wiz").classList.add("hide");try{var s=JSON.parse(ls("dbs_"+j.phone));if(s){s.p=0;ls("dbs_"+j.phone,JSON.stringify(s))}}catch(e){}window.sbLast=0;enter("p");offer()}
-    if(j.kind!="sub"&&j.kind!="ad"&&(j.kind=="reset"||j.kind=="provider"||!cred(j.phone))){setPw(0,j.phone,fin);if(pv)document.body.lastElementChild.style.background="var(--bg,#F1F5F9)"}else fin()};
+    jClose();function fin(){j.status="done";jSet(j);if(j.kind=="customer"){custIn(j);return}if(j.kind=="sub"){sbLeads();return}if(j.kind=="reset"){ls("dbr_cur",j.phone);location.reload();return}$("wiz").classList.add("hide");try{var s=JSON.parse(ls("dbs_"+j.phone));if(s){s.p=0;ls("dbs_"+j.phone,JSON.stringify(s))}}catch(e){}window.sbLast=0;enter("p");offer()}
+    if(j.kind!="sub"&&j.kind!="ad"&&(j.kind=="reset"||j.kind=="provider"||!cred(j.phone))){setPw(0,j.phone,fin);if(j.kind=="customer"){var m=document.body.lastElementChild,s=document.createElement("button");s.type="button";s.className="btn alt";s.textContent="تخطي الآن";s.onclick=function(){m.remove();fin()};$("spGo").parentNode.appendChild(s)}if(pv)document.body.lastElementChild.style.background="var(--bg,#F1F5F9)"}else fin()};
   if(wait)JT=setInterval(jPoll,30000)}
 function jPoll(manual){var j=jGet();if(!j||j.status=="done"||j.status=="draft"||j.status=="blocked")return;var send=j.status=="unsent";if(send){if(window.jBusy&&Date.now()-window.jBusy<15000)return;window.jBusy=Date.now()}
   var acc="";try{acc=JSON.parse(ls("dbs_"+j.phone)).token||""}catch(e){}
   jCall({act:send?"join":"status",kind:j.kind,phone:j.phone,name:j.name,info:j.info,token:j.token,acc:acc}).then(function(r){window.jBusy=0;
   if(!r.ok){if(!send){j.status="unsent";jSet(j)}if(send){j.status="blocked";j.why=r.exists?"هذا الرقم له طلب أو حساب سابق على الخادم، ولم يُسجّل طلب جديد. تواصل مع الإدارة.":"رفض الخادم الطلب ("+String(r.error||"خطأ").replace(/[<>&]/g,"")+").";jSet(j);jShow()}return}
   if(send)j.token=r.token;if(r.status==j.status){if(manual===true)toast("ما زال الطلب قيد المراجعة");return}
-  j.status=r.status;jSet(j);jShow();if(r.status=="pending")return;var m=r.status=="approved"?"تمت الموافقة على طلبك":"لم تتم الموافقة على طلبك";toast(m);try{snd("ok")}catch(e){}try{navigator.vibrate(200)}catch(e){}}).catch(function(){window.jBusy=0;if(manual===true)toast("تعذّر الاتصال بالخادم")})}
+  j.status=r.status;jSet(j);jShow();if(r.status=="pending")return;var m=r.status=="approved"?(j.kind=="customer"?"تمت الموافقة من الإدارة":"تمت الموافقة على طلبك"):"لم تتم الموافقة على طلبك";toast(m);try{snd("ok")}catch(e){}try{navigator.vibrate(200)}catch(e){}}).catch(function(){window.jBusy=0;if(manual===true)toast("تعذّر الاتصال بالخادم")})}
 function lShow(){if(LO)return;LO=md('<h5 style="margin:0 0 .75rem;font-size:1.125rem">تسجيل الدخول</h5><input class="in" id="lP" type="tel" placeholder="رقم الهاتف 09XXXXXXXX"><input class="in" id="lW" type="password" placeholder="كلمة المرور (لمقدمي الخدمة)" style="margin-top:.5rem"><button class="btn" id="lGo" type="button" style="margin-top:.75rem">دخول</button><button class="btn alt" id="lF" type="button">نسيت كلمة المرور</button><button class="btn alt" id="lN" type="button">حساب جديد</button>');
-  function acc(){var ph=nph($("lP").value),u=uData(ph);if(!u.c&&!u.p){toast("أدخل اسمك ورقمك في الشاشة الأولى ليُسترجع حسابك من الخادم");try{LO.remove();LO=null}catch(e){}return}return{ph:ph,cr:isPro(ph)&&cred(ph)}}
+  function acc(){var ph=nph($("lP").value),u=uData(ph);if(!u.c&&!u.p){toast("أدخل اسمك ورقمك في الشاشة الأولى ليُسترجع حسابك من الخادم");try{LO.remove();LO=null}catch(e){}return}return{ph:ph,cr:cred(ph)}}
   function go(ph){ls("dbr_cur",ph);location.reload()}
   $("lN").onclick=function(){LO.remove();LO=null;roles()};
   $("lF").onclick=function(){var a=acc();if(!a)return;if(a.cr)forgot(a.ph);else go(a.ph)};
@@ -1026,7 +1031,7 @@ setTimeout(function(){
   var lo=$("logout").onclick;$("logout").onclick=function(){var pro=isPro(curPhone);save();curPhone="";ls("dbr_cur","");lo.apply(this,arguments);jClose();roles()}},0);
 setTimeout(function(){if(ls("wantp")=="1"&&ls("dbr_cur")){ls("wantp","0");openWiz("me")}
   var j=jGet(),cur=ls("dbr_cur"),any=false;try{any=Object.keys(localStorage).some(function(k){return k.indexOf("dbp_")==0&&isPro(k.slice(4))})}catch(e){}
-  if(j&&j.status!="done"&&(j.kind=="reset"?!cur:cur==j.phone)){jShow();jPoll()}else if(!cur){roles()}},2400);
+  if(j&&j.status!="done"&&(j.kind=="reset"||j.kind=="customer"?!cur:cur==j.phone)){jShow();jPoll()}else if(!cur){roles()}},2400);
 $("send").onclick=function(){start(0)};$("cSend").onclick=function(){start(1)};
 $("send").textContent=$("cSend").textContent="دخول";
 })();
@@ -1782,21 +1787,22 @@ function custConflict(ph,nm){
   if(CU.open)return;CU.open=true;
   var o=rcOv('<h5 style="margin:0 0 .5rem;font-size:1.125rem;text-align:center">هذا الرقم نشط على هاتف آخر</h5>'
     +'<p class="note" style="text-align:center">أرسلنا طلباً للإدارة للتحقق. عند الموافقة ينتقل الحساب إلى هذا الهاتف تلقائياً.</p>'
-    +'<button class="btn alt" id="cuCancel" type="button">إلغاء الطلب</button>');
+    +'<button class="btn alt" id="cuCancel" type="button">رجوع</button>');
   var n=0;
   function stop(){clearInterval(CU.poll);CU.poll=null;CU.open=false;o.remove()}
-  o.querySelector("#cuCancel").onclick=function(){sbApi("takeover_cancel",{phone:ph,token:cuDid(ph)}).catch(function(){});stop()};
+  function leave(){stop();outC()}
+  o.querySelector("#cuCancel").onclick=function(){sbApi("takeover_cancel",{phone:ph,token:cuDid(ph)}).catch(function(){});leave()};
   sbApi("takeover",{phone:ph,name:nm,token:cuDid(ph)}).then(function(r){
-    if(!r||!r.ok){stop();toast("تعذّر إرسال الطلب، حاول مرة أخرى");return}
+    if(!r||!r.ok){leave();toast("تعذّر إرسال الطلب، حاول مرة أخرى");return}
     CU.poll=setInterval(function(){
-      if(++n>120){stop();toast("انتهت مهلة الطلب، حاول لاحقاً");return}
+      if(++n>120){leave();toast("انتهت مهلة الطلب، حاول لاحقاً");return}
       sbApi("takeover_status",{phone:ph,token:cuDid(ph)}).then(function(q){
         if(!q)return;
         if(q.status==="approved"){stop();sbLast=0;sbSync()}
-        else if(q.status==="rejected"){stop();toast("رُفض طلب النقل")}
+        else if(q.status==="rejected"){leave();toast("رُفض طلب النقل")}
       }).catch(function(){});
     },5000);
-  }).catch(function(){stop();toast("لا يوجد اتصال، لم يُرسل الطلب")});
+  }).catch(function(){leave();toast("لا يوجد اتصال، لم يُرسل الطلب")});
 }
 
 /* عودة الزبون: إذا طابق الاسم السابق يُعرض الخياران، وإلا يُنشأ حساب جديد مباشرة */
@@ -2059,19 +2065,42 @@ var tr=$("trmRow");if(tr){tr.insertAdjacentHTML("beforebegin",'<div class="li" i
 
 /* التخصصات المعتمدة من الإدارة تُضاف للقائمة مع أيقونتها */
 function loadSpecs(){
-  sbApi("specialties",{}).then(function(r){
+  return sbApi("specialties",{}).then(function(r){
     if(!r||!r.ok||!Array.isArray(r.list))return;window.CI=window.CI||{};var ch=false;
-    r.list.forEach(function(s,i){
+    var live=r.list.map(function(s){return String(s.name||"").trim()});
+    for(var k=cats.length-1;k>0;k--)if(String(cats[k][1]).indexOf("sx")==0&&live.indexOf(cats[k][0])<0){if(typeof cur!="undefined"&&cur==cats[k][0])cur=cats[0][0];delete cic[cats[k][0]];cats.splice(k,1);ch=true}
+    r.list.forEach(function(s){
       var nm=String(s.name||"").trim(),sv=String(s.svg||"");
       if(!nm||!/^<svg[\s>]/i.test(sv)||/<\s*script|on[a-z]+\s*=|javascript:|<\s*foreignObject|<\s*image|href\s*=/i.test(sv))return;
       var inner=sv.replace(/^<svg[^>]*>/i,"").replace(/<\/svg>\s*$/i,""),ex=false;
       for(var j=0;j<cats.length;j++)if(cats[j][0]==nm){ex=true;if(String(cats[j][1]).indexOf("sx")==0&&CI[cats[j][1]]!=inner){CI[cats[j][1]]=inner;ch=true}break}
-      if(!ex){var key="sx"+i;CI[key]=inner;cats.push([nm,key]);cic[nm]=key;ch=true}
+      if(!ex){var key="sx_"+nm;CI[key]=inner;cats.push([nm,key]);cic[nm]=key;ch=true}
     });
     if(ch){try{drawAll()}catch(e){}}
   }).catch(function(){});
 }
-loadSpecs();setInterval(loadSpecs,300000);
+loadSpecs();setInterval(loadSpecs,60000);
+
+/* الأحياء تُدار من تطبيق الإدارة */
+function setHoods(l){HOODS.splice.apply(HOODS,[0,HOODS.length].concat(l))}
+try{var hc=JSON.parse(localStorage.getItem("hoods"));if(Array.isArray(hc))setHoods(hc)}catch(e){}
+function loadHoods(){
+  fetch("https://kuqirgtzgspozddtzqai.supabase.co/functions/v1/catalog/list",{method:"POST",body:"{}"}).then(function(r){return r.json()}).then(function(r){
+    if(!r||!r.ok||!Array.isArray(r.hoods))return;
+    var ch=r.hoods.join("|")!=HOODS.join("|");setHoods(r.hoods);
+    try{localStorage.setItem("hoods",JSON.stringify(r.hoods))}catch(e){}
+    if(ch){try{drawAll()}catch(e){}}
+  }).catch(function(){});
+}
+loadHoods();setInterval(loadHoods,60000);
+/* تحديث فوري من الإدارة */
+function pingV(){if(document.hidden)return;fetch("https://kuqirgtzgspozddtzqai.supabase.co/functions/v1/catalog/ver",{method:"POST",body:"{}"}).then(function(r){return r.json()}).then(function(r){
+  if(!r.ok)return;var old=localStorage.getItem("appv");if(old===String(r.v))return;
+  var a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;
+  localStorage.setItem("appv",r.v);if(old===null)return;if(r.msg)localStorage.setItem("appmsg",r.msg);location.reload()}).catch(function(){})}
+setInterval(pingV,10000);pingV();document.addEventListener("visibilitychange",pingV);
+setTimeout(function(){var m=localStorage.getItem("appmsg");if(m){localStorage.removeItem("appmsg");alert("رسالة من الإدارة:\n"+m)}},3000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){loadHoods();loadSpecs()}});
 
 /* ===== الإصدار 35: حذف الحساب وتسجيل الخروج باختيار نوع الحساب ===== */
 window.roleChoose=function(title,note,labC,labP,danger,onC,onP){
@@ -2356,19 +2385,25 @@ setInterval(peek,10000);setTimeout(peek,3000);document.addEventListener("visibil
 var KEY="specw",wo=null;
 function get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function clear(){localStorage.removeItem(KEY);if(wo){wo.remove();wo=null}}
-function wait(){if(wo)return;wo=box("طلبك قيد المراجعة",NOTE+'أرسلنا تخصصك إلى الإدارة. تتم المراجعة غالباً خلال 60 دقيقة، وساعتين كحد أقصى في أوقات العمل. بعد الموافقة تكمل تسجيلك.</p><button class="btn alt" type="button">رجوع</button>');wo.querySelector("button").onclick=function(){wo.remove();wo=null}}
+function wait(){var w=get();if(!w||w.cust||document.getElementById("specLock"))return;
+wo=document.createElement("div");wo.id="specLock";wo.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0b1f33;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1rem;padding:2rem;text-align:center";
+wo.innerHTML='<h2>طلبك قيد المراجعة</h2><p>أرسلنا تخصصك إلى الإدارة. انتظر حتى يصلك القرار بالموافقة أو الرفض.</p><button class="btn" type="button">التبديل إلى وضع الزبون</button>';
+wo.querySelector("button").onclick=function(){var w=get();w.cust=1;localStorage.setItem(KEY,JSON.stringify(w));wo.remove();wo=null;setMode("c");show("home")};
+document.body.appendChild(wo)}
+var _ow=openWiz;openWiz=function(f){var w=get();if(w&&curPhone==w.ph){delete w.cust;localStorage.setItem(KEY,JSON.stringify(w));wait();return}return _ow.apply(this,arguments)};
+setInterval(function(){var w=get();if(w&&curPhone==w.ph)wait()},2000);
 function resume(n){if(!cats.some(function(c){return c[0]==n}))cats.push([n,"oth"]);openWiz("me");regCat=n;drawPick();wShow()}
 function poll(){var w=get();if(!w||document.hidden||curPhone!=w.ph)return;
 xf("spec_status",{phone:w.ph,token:cuDid(w.ph)}).then(function(r){if(!r.ok||!get())return;
-if(/^approv/.test(r.status)){var n=r.name;clear();var o=box("تمت الموافقة على تخصصك",NOTE+'يمكنك الآن إكمال بيانات حسابك.</p><button class="btn" type="button">متابعة</button>');o.querySelector("button").onclick=function(){o.remove();resume(n)};snd("ok")}
-else if(/^reject/.test(r.status)){clear();toast("لم تتم الموافقة على التخصص")}}).catch(function(){})}
-setInterval(poll,20000);setTimeout(poll,4000);document.addEventListener("visibilitychange",poll);
+if(/^approv/.test(r.status)){var n=r.name;clear();window.dbClear();loadSpecs();var o=box("تمت الموافقة على تخصصك",NOTE+'يمكنك الآن إكمال بيانات حسابك.</p><button class="btn" type="button">متابعة</button>');o.querySelector("button").onclick=function(){o.remove();resume(n)};snd("ok")}
+else if(/^reject/.test(r.status)){clear();snd("err");var o=box("لم تتم الموافقة على التخصص",NOTE+'اختر من التخصصات الموجودة.</p><button class="btn" type="button">اختيار تخصص</button>');o.querySelector("button").onclick=function(){o.remove();openWiz("me");wShow()}}}).catch(function(){})}
+setInterval(poll,8000);window.specPoll=poll;setTimeout(poll,4000);document.addEventListener("visibilitychange",poll);
 window.specAsk=function(){
 if(get()){wait();return}
 var o=box("تخصص جديد",'<input class="in" maxlength="40" placeholder="اسم وظيفتك"><input class="in" maxlength="300" placeholder="وصف مختصر لعملك" style="margin-top:.5rem"><button class="btn" type="button">إرسال للإدارة</button><button class="btn alt" type="button">إلغاء</button>');
 var i=o.querySelectorAll("input"),b=o.querySelectorAll("button");b[1].onclick=function(){o.remove()};
 b[0].onclick=function(){var n=i[0].value.trim(),ph=curPhone||(lg&&lg.phone);if(n.length<2){toast("أدخل اسم وظيفتك");return}b[0].disabled=true;
-xf("spec_new",{phone:ph,name:(lg&&lg.name)||(acct.c&&acct.c.name)||"",token:cuDid(ph),spec:n,details:i[1].value}).then(function(r){if(!r.ok)throw 0;localStorage.setItem(KEY,JSON.stringify({ph:ph}));o.remove();wait()}).catch(function(){b[0].disabled=false;toast("تعذّر إرسال الطلب، حاول مرة أخرى")})}};
+xf("spec_new",{phone:ph,name:(lg&&lg.name)||(acct.c&&acct.c.name)||"",token:cuDid(ph),spec:n,details:i[1].value}).then(function(r){if(!r.ok)throw 0;o.remove();if(acct.p){toast("وصل طلبك إلى الإدارة");return}localStorage.setItem(KEY,JSON.stringify({ph:ph}));wait()}).catch(function(){b[0].disabled=false;toast("تعذّر إرسال الطلب، حاول مرة أخرى")})}};
 })();</script>
 <style>#delOv span:after{content:"";display:block;width:12rem;height:.45rem;margin:.9rem auto 0;border-radius:1rem;background:linear-gradient(90deg,#43a6ff,#ffc21a) right/0 100% no-repeat #ffffff30;animation:dfill 3s ease-out forwards}@keyframes dfill{to{background-size:92% 100%}}</style>
 <script>(function(){
@@ -2419,6 +2454,18 @@ var p=$$("pvPw");if(p&&!$$("pvF")){var b=document.createElement("button");b.type
 function pull(){if(document.hidden||!curPhone||!acct.p)return;var st=sbSt(curPhone);if(!st||!st.id||!st.token)return;var ph=curPhone;
 api("pull",{id:st.id,token:st.token}).then(function(r){var p=r.profile;if(!r.ok||!p||curPhone!=ph)return;restoreProfile(ph,p);if(p.n){acct.p.name=p.n;pros[0].n=p.n}if(p.d!=null)pros[0].d=p.d;if(p.img==="")pros[0].img="";save();drawAll();refreshMe();return api("pulled",{id:st.id,token:st.token})}).catch(function(){})}
 setInterval(pull,20000);setTimeout(pull,4000);document.addEventListener("visibilitychange",pull);
+})();</script>
+<script>(function(){
+/* تحديث فوري ورسائل من الإدارة */
+var busy=null;
+function apply(m){clearInterval(busy);busy=setInterval(function(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagName))return;clearInterval(busy);try{if(m)sessionStorage.setItem("admmsg",m)}catch(x){}location.reload()},400)}
+function open(){var w=new WebSocket("wss://kuqirgtzgspozddtzqai.supabase.co/realtime/v1/websocket?apikey="+SBK+"&vsn=1.0.0"),hb,n=1;
+function tx(t,e,p){w.send(JSON.stringify({topic:t,event:e,payload:p,ref:String(n++)}))}
+w.onopen=function(){tx("realtime:live","phx_join",{config:{broadcast:{self:false},presence:{key:""},private:false}});hb=setInterval(function(){tx("phoenix","heartbeat",{})},25000)};
+w.onmessage=function(v){var d=JSON.parse(v.data);if(d.event!="broadcast")return;var p=d.payload;if(p.event=="refresh")apply(String((p.payload||{}).msg||""));if(p.event=="spec"){window.dbClear();loadSpecs();if(window.specPoll)window.specPoll()}};
+w.onclose=function(){clearInterval(hb);setTimeout(open,3000)}}
+open();
+try{var m=sessionStorage.getItem("admmsg");if(m){sessionStorage.removeItem("admmsg");var o=rcOv('<h5 style="text-align:center">رسالة من الإدارة</h5><p class="note" style="text-align:center"></p><button class="btn" type="button">حسناً</button>');o.style.zIndex=2147483001;o.querySelector("p").textContent=m;o.querySelector("button").onclick=function(){o.remove()}}}catch(x){}
 })();</script>
 </body>
 </html>
