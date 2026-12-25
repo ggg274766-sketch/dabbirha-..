@@ -69,6 +69,7 @@ jobs:
       - name: Icons and version
         working-directory: app
         run: |
+          command -v convert >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
           convert ../icon.png -resize 1024x1024! assets/icon-only.png
           cp assets/icon-only.png assets/icon-foreground.png
           convert -size 1024x1024 xc:"#012059" assets/icon-background.png
