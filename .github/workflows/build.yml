@@ -34,6 +34,19 @@ jobs:
           grep -q "\"$APP_ID\"" google-services.json || { echo "::error::google-services.json ليس للحزمة $APP_ID"; exit 1; }
           [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "::error::أضف السرّين KEYSTORE_BASE64 و KEYSTORE_PASSWORD"; exit 1; }
 
+      # الإصدار: يبدأ من 1.1.1 ثم يزيد واحداً مع كل بناء ناجح (1.1.9 ثم 1.2.0 ، و 1.9.9 ثم 2.0.0)
+      - name: Compute version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAGS=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name')
+          # الوسوم القديمة مثل v1.0.27-1 لا تطابق هذا النمط فتُهمل
+          LAST=$(echo "$TAGS" | sed -nE 's/^v([0-9]+)\.([0-9])\.([0-9])$/\1\2\3/p' | sort -n | tail -n1)
+          if [ -z "$LAST" ]; then N=111; else N=$((LAST + 1)); fi
+          VERSION="$((N / 100)).$((N / 10 % 10)).$((N % 10))"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "::notice::الإصدار $VERSION"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -51,7 +64,9 @@ jobs:
           import os
           p='app/www/index.html'
           s=open(p,encoding='utf-8').read()
-          s=s.replace('__APP_LINK__',os.environ['APP_LINK']).replace('__APP_BUILD__',os.environ['GITHUB_RUN_NUMBER'])
+          s=(s.replace('__APP_LINK__',os.environ['APP_LINK'])
+              .replace('__APP_BUILD__',os.environ['GITHUB_RUN_NUMBER'])
+              .replace('__APP_VERSION__',os.environ['VERSION']))
           open(p,'w',encoding='utf-8').write(s)
           PY
           cp google-services.json app/
@@ -74,7 +89,9 @@ jobs:
           cp assets/icon-only.png assets/icon-foreground.png
           convert -size 1024x1024 xc:"#012059" assets/icon-background.png
           npx capacitor-assets generate --android
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          # versionCode يبقى رقم التشغيل لأن أندرويد يشترط أن يزيد دائماً
+          sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"$VERSION\"/" android/app/build.gradle
+          grep -q "versionName \"$VERSION\"" android/app/build.gradle || { echo "::error::لم يُكتب رقم الإصدار"; exit 1; }
           npx cap sync android
 
       - name: Build APK
@@ -97,20 +114,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}-${{ github.run_attempt }}" dabbirha.apk \
-            --title "دبّرها 1.0.${{ github.run_number }}" --notes "رابط التحميل: $APP_LINK" --latest
+          gh release create "v$VERSION" dabbirha.apk \
+            --title "دبّرها $VERSION" --notes "رابط التحميل: $APP_LINK" --latest
 
       - name: Publish download site
         run: |
           mkdir -p docs
           APK="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/dabbirha.apk"
-          SIZE="$(du -m dabbirha.apk | cut -f1) ميغابايت"
-          sed -e "s|size:\"—\"|size:\"$SIZE\"|" -e "s|date:\"—\"|date:\"$(date +%F)\"|" -e "s|apk:\"#\"|apk:\"$APK\"|" -e "s|version:\"1.0\"|version:\"1.0.$GITHUB_RUN_NUMBER\"|" site.html > docs/index.html
+          SIZE="$(awk "BEGIN{printf \"%.1f\", $(stat -c%s dabbirha.apk)/1048576}") ميغابايت"
+          DATE="$(TZ=Africa/Tripoli date +%F)"
+          sed -E \
+            -e "s|^([[:space:]]*size:)\"[^\"]*\"|\1\"$SIZE\"|" \
+            -e "s|^([[:space:]]*date:)\"[^\"]*\"|\1\"$DATE\"|" \
+            -e "s|^([[:space:]]*apk:)\"[^\"]*\"|\1\"$APK\"|" \
+            -e "s|^([[:space:]]*version:)\"[^\"]*\"|\1\"$VERSION\"|" \
+            site.html > docs/index.html
+          for v in "$SIZE" "$DATE" "$APK" "$VERSION"; do
+            grep -qF "\"$v\"" docs/index.html || { echo "::error::لم تُكتب القيمة $v في الموقع"; exit 1; }
+          done
           cp icon.png docs/
-          echo "{\"build\":$GITHUB_RUN_NUMBER}" > docs/version.json
+          echo "{\"build\":$GITHUB_RUN_NUMBER,\"version\":\"$VERSION\"}" > docs/version.json
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add docs
-          git commit -m "site $GITHUB_RUN_NUMBER"
+          git commit -m "site $VERSION"
           git pull --rebase
           git push
