@@ -291,6 +291,7 @@ textarea.in{resize:none}
 
 <section class="screen" id="dash">
   <div class="top"><b>لوحتي</b></div>
+  <div id="expBox" style="display:none;border:2px solid #DC2626;background:rgba(220,38,38,.12);border-radius:1rem;padding:1rem;margin-bottom:.875rem;text-align:center"><b style="display:inline-block;background:#DC2626;color:#fff;font-size:1.375rem;border-radius:2rem;padding:.25rem 1.5rem">منتهي</b><p id="expTxt" style="font-weight:800;color:#DC2626;margin:.625rem 0">ملفك مخفي الآن ولا يراه الزبائن. اشترك ليعود للظهور.</p><button class="btn" type="button" id="expBtn" style="background:#DC2626">اشترك الآن</button></div>
   <div class="card">
     <div class="row"><span id="dashWho"></span></div>
     <p class="note" id="subSt" style="font-weight:700"></p>
@@ -302,7 +303,7 @@ textarea.in{resize:none}
   <div class="card">
     <div class="row"><span>ساعات العمل</span><b id="dashHrs">8 ص – 8 م</b></div><div class="row"><span>أيام العمل</span><b id="dashDays">غير محدد</b></div>
     <div class="row"><span>الاشتراك</span><b id="trialEnd"></b></div><p class="note hide" id="subWarn" style="color:var(--closed);font-weight:700"></p><button class="btn alt" id="subBtn" style="margin:0.25rem 0 0.5rem">اشترك الآن</button><div class="row"><span>التوثيق</span><b id="vfTxt"></b></div>
-    <div class="row"><span>تواصل معك اليوم</span><b id="hitsToday"></b></div><div class="row"><span>تواصل معك هذا الشهر</span><b id="hitsMonth"></b></div>
+    <div class="row"><span>تواصل معك اليوم</span><b id="hitsToday"></b></div><div class="row"><span>تواصل معك هذا الشهر</span><b id="hitsMonth"></b></div><div class="row"><span>تقييم الزبائن لك</span><b id="dashRate">…</b></div>
   </div>
   <div class="promo" style="background:linear-gradient(135deg,#B45309,#78350F);border:1px solid rgba(251,191,36,.55)"><div><h3>اجعل خدمتك الأولى في مدينتك</h3><p>إعلانك يظهر في أعلى الرئيسية أمام كل زبون يفتح التطبيق.</p><button class="pbtn" id="reqAd">اطلب إعلاناً مميزاً</button></div><span class="ic pic" data-i="spark" data-s="64"></span></div>
   <div class="card hide" id="adOn"><div class="row"><span>إعلانك نشط في الرئيسية</span><b id="adEnd" style="color:var(--wa)"></b></div></div>
@@ -351,16 +352,16 @@ textarea.in{resize:none}
 <p class="note" style="margin:0 0 0.625rem">آخر تحديث: ديسمبر 2026</p>
 <style>#trmBody h3{font-size:1rem;font-weight:800;margin:1.125rem 0 0.375rem}#trmBody p,#trmBody li{font-size:0.9062rem;line-height:1.9;color:var(--ink)}#trmBody ul{padding-inline-start:1.25rem;margin:0}</style>
 <h3>1. من نحن</h3><p>التطبيق دليل يجمع الزبائن بمقدمي الخدمات في مدينتهم، مثل الحرفيين وسيارات النقل والمدرسين. نحن وسيط للتعارف والتواصل فقط.</p>
-<h3>2. البيانات التي نجمعها</h3><ul><li>الاسم ورقم الهاتف.</li><li>المدينة والحي.</li><li>لمقدم الخدمة: التخصص والنبذة وساعات العمل ورابط الموقع وصور الأعمال.</li><li>الحسابات المصرفية (اختيارية، ولا تظهر للزبائن).</li><li>سجل التواصل (من اتصل بمن)، ليظهر لك في «تعاملت معهم» أو «الزبائن».</li></ul>
-<h3>3. كيف نستخدمها</h3><p>نستخدمها لتشغيل التطبيق وعرض مقدمي الخدمة وإرسال رمز التحقق وتحسين التجربة. لا نبيع بياناتك لأي جهة.</p>
-<h3>4. رقم الهاتف</h3><p>رقم مقدم الخدمة لا يظهر في بطاقته، ولا يُستخدم إلا عند ضغط الزبون على زر الاتصال أو واتساب.</p>
+<h3>2. البيانات التي نجمعها</h3><ul><li>الاسم ورقم الهاتف.</li><li>معرّف الجهاز ورمز الإشعارات، لحماية الحساب وإرسال التنبيهات.</li><li>كلمة المرور، وتُحفظ بصورة مشفّرة.</li><li>التقييمات والبلاغات التي ترسلها.</li><li>المدينة والحي.</li><li>للزبون: المفضلة، لاسترجاعها إذا دخلت من هاتف آخر.</li><li>لمقدم الخدمة: التخصص والنبذة وساعات العمل ورابط الموقع وصور الأعمال.</li><li>الحسابات المصرفية لمقدم الخدمة (اختيارية): إذا أضفتها تظهر للزبائن في ملفك.</li><li>سجل التواصل (من اتصل بمن)، ليظهر لك في «تعاملت معهم» أو «الزبائن». عند ضغطك على اتصال أو واتساب يظهر اسمك ورقمك لمقدم الخدمة.</li></ul>
+<h3>3. كيف نستخدمها</h3><p>نستخدمها لتشغيل التطبيق وعرض مقدمي الخدمة ومراجعة طلبات التسجيل وحماية الحسابات وتحسين التجربة. لا نبيع بياناتك لأي جهة. تُحفظ البيانات على خوادم Supabase، وتصل الإشعارات عبر خدمة Google.</p>
+<h3>4. رقم الهاتف</h3><p>رقم الهاتف هو معرّف حسابك. رقم مقدم الخدمة لا يُعرض مكتوباً في بطاقته، ويُستعمل عند ضغط الزبون على زر الاتصال أو واتساب. وقد تتصل بك الإدارة عليه بخصوص حسابك أو طلباتك.</p>
 <h3>5. مسؤولية التطبيق</h3><p>التطبيق وسيط فقط. لا يتحمل مسؤولية جودة العمل أو الاتفاق المالي أو أي خلاف بين الزبون ومقدم الخدمة. تأكد من الاتفاق قبل بدء العمل.</p>
-<h3>6. الإعلانات وبطاقات التفعيل</h3><p>الاشتراك: أول شهر مجاني، وبعد انتهائه (أو انتهاء أي باقة) يُخفى ملفك عن الزبائن حتى تجدد الاشتراك ببطاقة تفعيل، وتصلك تنبيهات قبل الانتهاء. الإعلانات المميزة مدفوعة دائماً ولا توجد إعلانات مجانية، وتُفعَّل ببطاقة تفعيل وتستمر للمدة المحددة في الباقة. بطاقات التفعيل المستخدمة وقيمة الإعلانات المفعّلة غير قابلة للاسترداد. يحق للإدارة إيقاف أي إعلان يخالف الشروط.</p>
+<h3>6. الاشتراك والإعلانات</h3><p>الاشتراك: أول شهر مجاني، وبعد انتهائه (أو انتهاء أي باقة) تُمنح مهلة 3 أيام، ثم يُخفى ملفك عن الزبائن حتى تجدد الاشتراك، وتصلك تنبيهات قبل الانتهاء. يُفعَّل الاشتراك بعد إرسال الطلب وتأكد الإدارة من الدفع. الإعلانات المميزة مدفوعة دائماً ولا توجد إعلانات مجانية، وتُفعَّل بعد تأكد الإدارة من الدفع وتستمر للمدة المحددة في الباقة. مبالغ الاشتراكات والإعلانات المفعّلة غير قابلة للاسترداد. يحق للإدارة إيقاف أي إعلان يخالف الشروط.</p>
 <h3>7. قواعد الاستخدام</h3><ul><li>إدخال بيانات صحيحة وعدم انتحال شخصية أحد.</li><li>عدم نشر محتوى مسيء أو مخالف أو احتيالي.</li><li>الإبلاغ عن أي حساب مخالف من بطاقته.</li></ul>
 <h3>8. الإبلاغ والحظر</h3><p>تراجع الإدارة البلاغات، ويحق لها تنبيه الحساب المخالف أو إيقافه أو حذفه دون إشعار مسبق عند تكرار المخالفة أو خطورتها.</p>
-<h3>9. حذف الحساب</h3><p>يمكنك حذف حسابك كزبون أو كمقدم خدمة من «حسابي ← بيانات حسابي ← حذف حسابي». عند الحذف يختفي ملفك من التطبيق. تحتفظ الإدارة ببيانات الحساب المحذوف وسجل التواصل لمنع تكرار الفترة المجانية لنفس الرقم، وتحتفظ بسجل تغييرات الاسم وبيانات الملف.</p>
+<h3>9. حذف الحساب</h3><p>يمكنك حذف حسابك كزبون أو كمقدم خدمة من «حسابي ← بيانات حسابي ← حذف حسابي». عند الحذف يختفي ملفك من التطبيق. تحتفظ الإدارة ببيانات الحساب المحذوف لمنع تكرار الفترة المجانية لنفس الرقم، وتحتفظ بسجل تغييرات الاسم وبيانات الملف. سجل التواصل يُحذف تلقائياً بعد نحو شهرين ونصف على الأكثر، وتبقى منه أعداد شهرية فقط.</p>
 <h3>10. التعديلات</h3><p>قد نحدّث هذه الصفحة، وسيظهر تاريخ آخر تحديث في أعلاها. استمرارك في استخدام التطبيق يعني موافقتك على النسخة الأحدث.</p>
-<h3>11. التواصل مع الإدارة</h3><p>لأي سؤال أو طلب يخص بياناتك، تواصل معنا من «حسابي ← تواصل مع الدعم».</p>
+<h3>11. التواصل مع الإدارة</h3><p>لأي سؤال أو طلب يخص بياناتك، تواصل معنا من «حسابي ← تواصل مع الدعم» أو عبر <a href="https://wa.me/ALmbrok" target="_blank">واتساب</a>.</p>
 </div></div>
 <nav id="nav" class="hide"></nav>
 <div class="sheet hide" id="sheet"><div class="sh"><button class="back" id="shX" aria-label="رجوع"><span class="ic" data-i="arr" data-s="20"></span></button><div id="shBody"></div></div></div>
@@ -439,9 +440,8 @@ document.addEventListener("click",function(e){
   else if(ca){if(/^tel:/.test(ca.getAttribute("href"))||net(e))rec(id,ca)}
   else openSheet(id)
 });
-var leads=[],notifs=[],banks=[],selHoods=[],wHoods=[],ADMIN="",API_BASE="";
-function rec(id,a){if(!myRates[id])pendR=id;hist=hist.filter(function(h){return h[0]!=id});hist.unshift([id,Date.now()]);
-  if(id==0&&acct.p&&acct.c){var w=a.classList.contains("wa");leads.unshift([Date.now(),acct.c.name,"0"+acct.c.phone,w?"واتساب":"اتصال"]);pushN("زبون جديد",acct.c.name+" تواصل معك "+(w?"عبر واتساب":"بالاتصال"),"p")}
+var leads=[],notifs=[],banks=[],selHoods=[],wHoods=[],ADMIN="ALmbrok",API_BASE="";
+function rec(id,a){if(isOwn(id)){toast("هذا ملفك أنت، لا يُسجَّل تواصل مع نفسك");return}if(!myRates[id])pendR=id;hist=hist.filter(function(h){return h[0]!=id});hist.unshift([id,Date.now()]);
   drawAll();drawLeads();drawSearch()}
 function dl(ts){var d=new Date(ts),n=new Date(),s=function(x){return x.toDateString()};return s(d)==s(n)?"اليوم":s(d)==s(new Date(n-864e5))?"أمس":ar(d.getDate())+"/"+ar(d.getMonth()+1)+"/"+ar(d.getFullYear())}
 function tm(ts){var d=new Date(ts),h=d.getHours();return (h%12||12)+":"+("0"+d.getMinutes()).slice(-2)+" "+(h>=12?"م":"ص")}
@@ -498,7 +498,7 @@ function refreshMe(){adCityChk();var i=(mode=="p"?acct.p:acct.c)||acct.c||acct.p
   $("modeSw").classList.toggle("hide",!hp);$("beProv").classList.toggle("hide",hp);
   $("homeCity").textContent=cityName;$("cityTxt").textContent="ليبيا – "+cityName;
   Array.prototype.forEach.call($("modeSw").children,function(x){x.classList.toggle("on",x.dataset.m==mode)});$("remRow").classList.toggle("hide",mode!="p")}
-function setMode(m,stay){mode=m;drawNav();refreshMe();if(stay)show("me");if(m=="p")setTimeout(subNote,800);if(m=="c")setTimeout(coachMaybe,900)}
+function setMode(m,stay){mode=m;drawNav();refreshMe();if(stay)show("me");if(m=="p")setTimeout(function(){subNote();subHello()},800);if(m=="c")setTimeout(coachMaybe,900)}
 $("modeSw").onclick=function(e){var b=e.target.closest("button");if(!b||b.dataset.m==mode)return;
   if(b.dataset.m=="c"&&!acct.c){openCust();return}setMode(b.dataset.m,true);swAnim(b.dataset.m);if(mode=="p")tip(leads.length?"تواصل معك "+cl(leads.length)+" هذا الشهر":"لم يتواصل معك أحد هذا الشهر بعد")};
 function openCust(){$("cName").value="";$("cPhone").value="";$("cOtp").value="";$("cVerify").disabled=true;$("cs2").classList.add("hide");$("cs1").classList.remove("hide");var own=typeof curPhone=="string"&&curPhone;$("cPhone").readOnly=!!own;if(own){$("cPhone").value="0"+own;$("cName").value=((acct.p||acct.c||lg||{}).name)||""}cchk();$("cust").classList.remove("hide")}
@@ -647,7 +647,8 @@ $("avSeg").onclick=function(e){var b=e.target.closest("button");if(!b)return;avV
 setInterval(avCalc,60000);
 function setHrs(){var f=$("wFrom").value,t=$("wTo").value;if(f)hrs.f=+f.slice(0,2);if(t)hrs.t=+t.slice(0,2);
   hrs.all=w24;pros[0].wd=wDays.slice();$("dashHrs").textContent=pros[0].hrs=w24?"على مدار 24 ساعة":hT(hrs.f)+" – "+hT(hrs.t);$("dashDays").innerHTML=wdT(wDays);pros[0].x=0;avV="auto";avCalc()}
-function rateIn(id){var r=myRates[id]||0;
+function isOwn(id){var p=pros[id];return id===0||!!(p&&p.ph&&p.ph=="0"+curPhone)}
+function rateIn(id){if(isOwn(id))return '<p class="note">هذا ملفك أنت، لا يمكنك تقييم نفسك.</p>';var r=myRates[id]||0;
   if(!hist.some(function(h){return h[0]==id}))return '<h5>قيّم مقدم الخدمة</h5><p class="note" style="margin-top:0">يمكنك التقييم بعد التواصل معه عبر التطبيق.</p>';
   return '<h5>قيّم مقدم الخدمة</h5><div class="stars" data-id="'+id+'">'+[1,2,3,4,5].map(function(n){return '<button data-star="'+n+'" class="'+(n<=r?'on':'')+'" aria-label="'+n+'">'+ic("star",30,n<=r)+'</button>'}).join("")+'</div>'+(r?'<p class="note" style="margin-top:0.25rem">تقييمك: '+ar(r)+' من 5. يمكنك تعديله.</p>':'')}
 function rateBox(id){return '<div id="rb">'+rateIn(id)+'</div>'}
@@ -685,7 +686,7 @@ function drawSearch(){if($("srch").classList.contains("hide"))return;var t=nz($(
 $("sbtn").onclick=function(){$("sq").value="";pkSet($("sCat"),"","كل التخصصات");pkSet($("sAr"),"","كل الأحياء");$("sRes").innerHTML="";$("srch").classList.remove("hide");$("sq").focus()};
 $("sBack").onclick=function(){$("srch").classList.add("hide")};
 $("sq").oninput=drawSearch;
-function net(e){if(!navigator.onLine){e.preventDefault();toast("لا يوجد اتصال بالإنترنت");return false}return true}
+function net(e){if(!navigator.onLine||window.isOff){e.preventDefault();toast("لا يوجد اتصال بالإنترنت");return false}return true}
 
 $("notif").onclick=function(){this.classList.toggle("on")};
 $("logout").onclick=function(){acct={c:null,p:null};lg=null;cityId="tobruk";cityName="طبرق";mode="c";$("login").classList.remove("off");$("st2").classList.add("hide");$("st3").classList.add("hide");$("st1").classList.remove("hide");$("nav").classList.add("hide");$("otp").value="";$("verify").disabled=true;$("uname").value="";$("phone").value="";fe($("uname"),$("eN"),"");fe($("phone"),$("eP"),"");pkSet($("cityPick"),"طبرق","طبرق");$("lgP").textContent="أدخل اسمك ورقم هاتفك للمتابعة.";chk()};
@@ -696,7 +697,7 @@ document.addEventListener("click",function(e){var b=e.target.closest(".pst");if(
 
 $("rs").onclick=$("cRs").onclick=function(){var b=this;otpAsk(function(v){rsT(b);toast("أعدنا إرسال الرمز "+(v=="wa"?"عبر واتساب":"برسالة SMS"))},1)};
 $("sndSw").classList.toggle("on",sndOn);$("sndSw").onclick=function(){sndOn=!sndOn;this.classList.toggle("on",sndOn);try{localStorage.setItem("snd",sndOn?"1":"0")}catch(e){}if(sndOn)snd("auto")};
-function askExp(){if(!askOn)return;var h=hist.filter(function(x){return !myRates[x[0]]&&!pros[x[0]].x})[0];if(!h)return;var p=pros[h[0]];openId=p.id;
+function askExp(){if(!askOn)return;var h=hist.filter(function(x){return !isOwn(x[0])&&!myRates[x[0]]&&!pros[x[0]].x})[0];if(!h)return;var p=pros[h[0]];openId=p.id;
   $("shBody").innerHTML='<h5 style="margin-top:0.25rem;font-size:1.125rem">كيف كانت تجربتك مع '+p.n+'؟</h5><p class="note" style="margin-top:0">تقييمك يساعد بقية الزبائن في '+cityName+'.</p>'+rateBox(p.id)+'<button class="btn alt" data-del="x">لاحقاً</button>';showSheet()}
 function subChk(){}
 subChk();setInterval(subChk,3600000);
@@ -766,17 +767,24 @@ icons();drawCats();avCalc();
 /* ===== اشتراكات وتوثيق وإشعارات ===== */
 var sub={end:0,trial:1},PLANS=[["شهر واحد","10 د.ل","",30],["3 أشهر","25 د.ل","الأكثر طلباً · وفّر 17%",90],["سنة كاملة","110 د.ل","أفضل قيمة · وفّر 8%",365]],planI=1,subSel=[];
 function subDays(){var d=Math.ceil((sub.end-nowS())/864e5);return d==31?30:d}
-subChk=function(){if(!acct.p)return;var d=subDays(),e=$("trialEnd"),w=$("subWarn");
-  if(d<=0){pros[0].x=1;e.textContent="منتهٍ";e.style.color="var(--closed)"}else{pros[0].x=0;e.textContent=(sub.trial?"مجاني · ":"")+"متبقي لك "+d+" "+dw(d);e.style.color=d<=7?"var(--closed)":"var(--wa)"}
-  w.textContent=d<=0?"انتهى اشتراكك، وملفك مخفي عن الزبائن حتى تجدد.":"باقي "+d+" "+dw(d)+" على "+(sub.trial?"انتهاء فترتك المجانية":"انتهاء اشتراكك")+"، وبعدها يُخفى ملفك عن الزبائن حتى تدفع.";w.classList.toggle("hide",d>7);
+subChk=function(){var x=$("expBox");if(!acct.p){x.style.display="none";return}var d=subDays(),ex=d<=0&&sub.end>0&&!sub.pend,gl=graceLeft();x.style.display=ex?"block":"none";$("expTxt").textContent=gl>0?"انتهى اشتراكك. ملفك ما زال ظاهراً، وسيُخفى عن الزبائن بعد "+daysTxt(gl)+" إن لم تشترك.":"ملفك مخفي الآن ولا يراه الزبائن. اشترك ليعود للظهور.";if(ex)$("visNote").style.display="none";$("subSt").style.display=ex?"none":"",e=$("trialEnd"),w=$("subWarn");
+  if(d<=0){pros[0].x=gl>0?0:1;e.textContent="منتهي";e.style.color="#DC2626";e.style.fontWeight="800"}else{pros[0].x=0;e.textContent=(sub.trial?"مجاني · ":"")+"متبقي لك "+d+" "+dw(d);e.style.color=d<=7?"var(--closed)":"var(--wa)"}
+  w.textContent=d<=0?(gl>0?"انتهى اشتراكك، وسيُخفى ملفك عن الزبائن بعد "+daysTxt(gl)+".":"انتهى اشتراكك، وملفك مخفي عن الزبائن حتى تجدد."):"باقي "+d+" "+dw(d)+" على "+(sub.trial?"انتهاء فترتك المجانية":"انتهاء اشتراكك")+"، وبعدها مهلة 3 أيام ثم يُخفى ملفك.";w.classList.toggle("hide",d>7);
   $("subBtn").textContent=sub.trial||d<=0?"اشترك الآن":"جدّد اشتراكك";var v=$("vfTxt");v.textContent=pros[0].vf?"موثّق":"غير موثّق";v.style.color=pros[0].vf?"var(--wa)":"var(--mute)";drawAll()};
+function daysTxt(n){return n==1?"يوم واحد":n==2?"يومين":n+" "+dw(n)}
+function graceLeft(){var g=sub.gr===undefined?3:sub.gr;return Math.max(0,Math.ceil((sub.end+g*864e5-nowS())/864e5))}
 function notifyP(t,x,b){pushN(t,x,"p");$("shBody").innerHTML='<h5 style="margin-top:0.25rem;font-size:1.125rem;text-align:center">'+t+'</h5><p class="note" style="font-size:0.9375rem;color:var(--ink);text-align:center">'+x+'</p>'+(b?'<button class="btn" data-nt="1">'+b+'</button>':'')+'<button class="btn alt" data-del="x">حسناً</button>';showSheet();snd("ok")}
-function subNote(){if(window.SUBOK!==curPhone||!acct.p||!remOn||mode!="p")return;var d=subDays(),k=d<=0?0:d<=1?1:d<=3?3:d<=7?7:-1;if(k<0||sub.n===k)return;sub.n=k;
-  notifyP(d<=0?"انتهى اشتراكك":"اقترب انتهاء اشتراكك",d<=0?"ملفك الآن مخفي عن الزبائن. جدّد اشتراكك ليعود للظهور فوراً.":"باقي "+d+" "+dw(d)+" على "+(sub.trial?"انتهاء فترتك المجانية":"انتهاء اشتراكك")+"، وبعدها يُخفى ملفك عن الزبائن حتى تدفع.","جدّد الآن")}
+function subNote(){if(window.SUBOK!==curPhone||!acct.p||!remOn||mode!="p")return;var d=subDays(),g=d<=0?graceLeft():0,k=d<=0?(g>0?0.5:0):d<=1?1:d<=3?3:d<=7?7:-1;if(k<0||sub.n===k)return;sub.n=k;
+  notifyP(d<=0?"انتهى اشتراكك":"اقترب انتهاء اشتراكك",d<=0?(g>0?"سيُخفى ملفك عن الزبائن بعد "+daysTxt(g)+" إن لم تشترك.":"ملفك الآن مخفي عن الزبائن. جدّد اشتراكك ليعود للظهور فوراً."):"باقي "+d+" "+dw(d)+" على "+(sub.trial?"انتهاء فترتك المجانية":"انتهاء اشتراكك")+"، وبعدها مهلة 3 أيام ثم يُخفى ملفك.","جدّد الآن")}
 setInterval(function(){subChk();if(!vis("sheet"))subNote()},3600000);
 function plHtml(){return PLANS.map(function(o,i){return '<button class="offer'+(i==planI?' on':'')+'" data-plan="'+i+'"><span style="text-align:start"><b>'+o[0]+'</b>'+(o[2]?'<span class="otag" style="display:inline-block;margin:0.25rem 0 0">'+o[2]+'</span>':'')+'</span><span style="text-align:end"><b>'+o[1]+'</b></span></button>'}).join("")}
 function openPlans(){$("shBody").innerHTML='<h5 style="margin-top:0.25rem;font-size:1.1875rem">اشتراك مقدم الخدمة</h5><p class="note" style="font-size:0.875rem;color:var(--ink);margin:0 0 0.75rem">يبقى ملفك ظاهراً للزبائن طوال مدة الاشتراك، ويُضاف الاشتراك الجديد إلى ما تبقى من مدتك.</p><div id="pls">'+plHtml()+'</div><input class="in" id="subCode" inputmode="numeric" placeholder="من الوكيل أو خدمة العملاء" style="display:none"><button class="btn" data-subgo="1">أرسل طلب الاشتراك</button>';showSheet()}
-$("subBtn").onclick=openPlans;
+$("subBtn").onclick=openPlans;$("expBtn").onclick=openPlans;
+/* تنبيه أول انضمام وأول اشتراك: مرة واحدة لكل رقم */
+function subHello(){if(window.SUBOK!==curPhone||!acct.p||mode!="p"||vis("sheet"))return;var d=subDays();if(d<=0)return;
+  var k=(sub.trial?"hi1_":"sub1_")+curPhone;try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(e){return}
+  if(sub.trial)notifyP("أهلاً بك، أول شهر مجاني","ملفك ظاهر للزبائن مجاناً، وباقي لك "+d+" "+dw(d)+". عند انتهاء الفترة المجانية يجب أن تشترك خلال 3 أيام، وإلا سيُخفى ملفك عن الزبائن.","");
+  else notifyP("تم تفعيل اشتراكك","باقي لك "+d+" "+dw(d)+". بعد انتهاء الاشتراك لديك مهلة 3 أيام للتجديد، ثم يُخفى ملفك.","")}
 $("shBody").addEventListener("click",function(e){var t;
   if(t=e.target.closest("[data-nt]")){openPlans();return}
   if(t=e.target.closest("[data-plan]")){planI=+t.dataset.plan;$("pls").innerHTML=plHtml();return}
@@ -1059,10 +1067,11 @@ function sbSync(){
     else if(r&&r.exists&&!sbWarn){sbWarn=true;toast("هذا الرقم له حساب مسجّل مسبقاً ولا يمكن إنشاء حساب آخر به")}
   }).catch(function(){sbBusy=false});
 }
+function leadErr(m){var e=$("leadList");if(e&&!leads.length)e.innerHTML='<div class="empty">'+m+'</div>'}
 function sbLeads(){
-  var st=curPhone&&sbSt(curPhone);if(!st||!st.p||!st.token)return;
-  sbApi("leads",{id:st.id,token:st.token}).then(function(r){if(r&&r.ok&&r.now){SKEW=r.now-Date.now();try{localStorage.setItem("skew",SKEW)}catch(e){}}if(r&&(r.ok||r.error=="auth")){var on=!!(r.sub&&r.sub.status=="active"&&Date.parse(r.sub.ends_at)>nowS());if(on&&r.sub&&r.sub.one_day&&!localStorage.getItem("d1_"+curPhone+"_"+r.sub.ends_at)){try{localStorage.setItem("d1_"+curPhone+"_"+r.sub.ends_at,"1")}catch(e){}oneDayNote()}
-    if(!!st.on!=on){st.on=on;try{localStorage.setItem("dbs_"+curPhone,JSON.stringify(st))}catch(e){}drawAll();buildAds()}}if(r&&r.ok&&Array.isArray(r.leads)){var seen=+localStorage.getItem("ll_"+curPhone)||0;r.leads.slice().reverse().forEach(function(l){if(l[0]>seen){seen=l[0];pushN("زبون تواصل معك",l[1],"p");if(mode=="p"||localStorage.getItem("mix")!="0")toast("زبون تواصل معك: "+l[1])}});localStorage.setItem("ll_"+curPhone,seen);leads=r.leads;drawLeads();if(r.sub){var ne=Date.parse(r.sub.ends_at)||0;if(r.sub.status!="active"||(sub.srvEnd&&ne>sub.srvEnd+864e5))sub.trial=0;sub.srvEnd=ne;sub.end=r.sub.status=="active"?ne:nowS()-1;window.SUBOK=curPhone;save();subChk();subNote()}var t={pending:"طلبك قيد المراجعة، وستتواصل معك الإدارة لإتمام الاشتراك",active:"اشتراكك مفعّل من الإدارة",expired:"اشتراكك موقوف، تواصل مع الإدارة"}[r.sub&&r.sub.status];if(t)$("subSt").textContent=t}}).catch(function(){});
+  var st=curPhone&&sbSt(curPhone);if(!st||!st.p||!st.token){if(acct.p)leadErr("لم يكتمل ربط حسابك بالخادم. سجّل الخروج ثم ادخل من جديد.");return}
+  sbApi("leads",{id:st.id,token:st.token}).then(function(r){if(r&&r.ok&&r.now){SKEW=r.now-Date.now();try{localStorage.setItem("skew",SKEW)}catch(e){}}if(r&&(r.ok||r.error=="auth")){var on=!!(r.sub&&r.sub.status=="active"&&Date.parse(r.sub.ends_at)+(r.sub.one_day?0:3*864e5)>nowS());if(on&&r.sub&&r.sub.one_day&&!localStorage.getItem("d1_"+curPhone+"_"+r.sub.ends_at)){try{localStorage.setItem("d1_"+curPhone+"_"+r.sub.ends_at,"1")}catch(e){}oneDayNote()}
+    if(!!st.on!=on){st.on=on;try{localStorage.setItem("dbs_"+curPhone,JSON.stringify(st))}catch(e){}drawAll();buildAds()}}if(r&&!r.ok)leadErr(r.error=="auth"?"تعذّر تحميل السجل: هذا الجهاز غير معتمد لحسابك. سجّل الخروج ثم ادخل من جديد.":"تعذّر تحميل السجل، حاول بعد قليل.");if(r&&r.ok&&Array.isArray(r.leads)){var seen=+localStorage.getItem("ll_"+curPhone)||0;r.leads.slice().reverse().forEach(function(l){if(l[0]>seen){seen=l[0];pushN("زبون تواصل معك",l[1],"p");if(mode=="p"||localStorage.getItem("mix")!="0")toast("زبون تواصل معك: "+l[1])}});localStorage.setItem("ll_"+curPhone,seen);leads=r.leads;drawLeads();if(r.sub){var ne=Date.parse(r.sub.ends_at)||0;if(r.sub.status!="active"||(sub.srvEnd&&ne>sub.srvEnd+864e5))sub.trial=0;sub.srvEnd=ne;sub.pend=r.sub.status=="pending"?1:0;sub.gr=r.sub.status=="active"&&!r.sub.one_day?3:0;sub.end=r.sub.status=="active"?ne:nowS()-1;window.SUBOK=curPhone;save();subChk();subNote();subHello()}var t={pending:"طلبك قيد المراجعة، وستتواصل معك الإدارة لإتمام الاشتراك",active:"اشتراكك مفعّل من الإدارة",expired:"اشتراكك موقوف، تواصل مع الإدارة"}[r.sub&&r.sub.status];if(t)$("subSt").textContent=t}}).catch(function(){});
 }
 /* ===== عودة مقدم خدمة حذف حسابه سابقاً ===== */
 function rcEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -1139,6 +1148,12 @@ var _svS=save;save=function(){_svS();nameWatch();sbSync()};
 /* إصلاح: حفظ الحساب فور اختيار الدور (كان لا يُحفظ ولا يُرسل للخادم حتى يقع حفظ آخر) */
 var _enS=enter;enter=function(m){_enS(m);try{save()}catch(e){}};
 var _rec2=rec;
+/* السجل المحلي والتقييم: بنفس القاعدة، غادر التطبيق ولم يرجع قبل 4 ثوانٍ */
+var pend=null;
+document.addEventListener("visibilitychange",function(){var x=pend;if(!x)return;
+  if(document.hidden){if(!x.l){if(Date.now()-x.t>15000)pend=null;else x.l=Date.now()}return}
+  if(!x.l)return;pend=null;if(Date.now()-x.l<4000)return;
+  _rec2(x.id,x.a);if(pendR!=null){var r=pendR;pendR=null;if(askOn)setTimeout(function(){askRate(r)},400)}});
 function cqGet(){try{return JSON.parse(localStorage.getItem("cq")||"[]")}catch(e){return[]}}
 function cqPut(q){try{localStorage.setItem("cq",JSON.stringify(q.slice(-5000)))}catch(e){}}
 var cqBusy=false,cqWarn=0;
@@ -1152,15 +1167,23 @@ function cqFlush(){if(cqBusy)return;var old=Date.now()-2592e6,q=cqGet().filter(f
     if(r&&(r.ok||r.error=="provider"||r.error=="invalid"||r.error=="device")){take(false);if(cqGet().length)setTimeout(cqFlush,100)}
     else{take(true);if(r&&r.error=="auth"&&Date.now()-cqWarn>6e4){cqWarn=Date.now();toast("تعذر تسجيل التواصل: الحساب غير معتمد على الخادم")}}
   }).catch(function(){cqBusy=false})}
-rec=function(id,a){_rec2(id,a);try{var p=pros[id];if(!curPhone||!p||!p.ph||p.ph=="0"+curPhone)return;var q=cqGet(),now=Date.now();
+rec=function(id,a){pend={id:id,a:a,t:Date.now(),l:0};try{var p=pros[id];if(!curPhone||!p||!p.ph||p.ph=="0"+curPhone)return;var q=cqGet(),now=Date.now();
  /* the same provider counts once an hour */
  if(now-(cqSeen()[curPhone+"|"+p.ph]||0)<36e5||q.some(function(x){return x.w&&x.me==curPhone&&x.ph==p.ph}))return;
- cqAway=0;q.push({me:curPhone,ph:p.ph,k:a.classList.contains("wa")?"whatsapp":"call",t:now,w:1});cqPut(q);setTimeout(function(){if(!cqAway||Date.now()-cqAway>=3000)cqSettle(true)},15000)}catch(e){}};
-var cqAway=0;
+ var k=a.classList.contains("wa")?"whatsapp":"call";q=q.filter(function(x){return!(x.w&&!x.l)});q.push({me:curPhone,ph:p.ph,k:k,t:now,w:1});cqPut(q);
+ /* لم يغادر التطبيق خلال 15 ثانية: لم يتصل، فلا يُسجَّل */
+ setTimeout(function(){cqPut(cqGet().filter(function(x){return!(x.w&&!x.l&&x.t===now)}))},15000)}catch(e){}};
 function cqSeen(){try{return JSON.parse(localStorage.getItem("cql"))||{}}catch(e){return{}}}
-function cqSettle(keep){var q=cqGet(),m=cqSeen(),out=[];q.forEach(function(x){if(x.w){if(!keep)return;delete x.w;m[x.me+"|"+x.ph]=x.t}out.push(x)});Object.keys(m).forEach(function(k){if(Date.now()-m[k]>36e5)delete m[k]});try{localStorage.setItem("cql",JSON.stringify(m))}catch(e){}cqPut(out);if(keep)cqFlush()}
-document.addEventListener("visibilitychange",function(){if(!cqGet().some(function(x){return x.w}))return;if(document.hidden){cqAway=Date.now();return}if(cqAway)cqSettle(Date.now()-cqAway>=3000);cqAway=0});
-/* the app was closed while a press was waiting: keep it, never lose a real contact */
+/* يُسجَّل فقط من غادر التطبيق ولم يرجع قبل 4 ثوانٍ */
+function cqSettle(start){var m=cqSeen(),out=[],kept=false;cqGet().forEach(function(x){if(x.w){
+  if(!x.l){if(!start)out.push(x);return}
+  if(Date.now()-x.l<4000)return;
+  delete x.w;delete x.l;m[x.me+"|"+x.ph]=x.t;kept=true}out.push(x)});
+ Object.keys(m).forEach(function(k){if(Date.now()-m[k]>36e5)delete m[k]});try{localStorage.setItem("cql",JSON.stringify(m))}catch(e){}cqPut(out);if(kept)cqFlush()}
+document.addEventListener("visibilitychange",function(){var q=cqGet();if(!q.some(function(x){return x.w}))return;
+ if(document.hidden){q.forEach(function(x){if(x.w&&!x.l)x.l=Date.now()});cqPut(q);setTimeout(function(){if(document.hidden)cqSettle()},4100);return}
+ cqSettle()});
+/* أُغلق التطبيق أثناء الانتظار: يُحفظ فقط إن كان قد غادر 4 ثوانٍ */
 cqSettle(true);
 setInterval(cqFlush,10000);setTimeout(cqFlush,3000);
 setInterval(function(){if(!document.hidden)sbLeads()},45000);setTimeout(sbLeads,4000);
@@ -1518,15 +1541,16 @@ button,input,select,textarea{font-family:inherit}</style>
 <script>(function(){
 var X=SB.replace(/api\/?$/,"extra");
 function call(n,b){return fetch(X+"/"+n,{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify(b)}).then(function(r){return r.json()})}
-function stats(){call("stats",{}).then(function(r){if(!r.ok)return;window.ST=r.s;pros.forEach(function(p,i){if(!p)return;var k=i?String(p.ph||"").slice(1):curPhone,a=r.s[k];if(!a)return;p.rn=a[0];p.rs=a[1];p.vf=a[2];p.srv=1});drawAll()}).catch(function(){})}
-stats();setInterval(function(){if(!document.hidden)stats()},300000);
+function stats(){call("stats",{}).then(function(r){if(!r.ok)return;window.ST=r.s;var me=r.s[curPhone],dr=$("dashRate");if(dr)dr.textContent=me&&me[0]?(me[1]/me[0]).toFixed(1)+" من 5 ("+me[0]+")":"لا توجد تقييمات بعد";pros.forEach(function(p,i){if(!p)return;var k=i?String(p.ph||"").slice(1):curPhone,a=r.s[k];if(!a)return;p.rn=a[0];p.rs=a[1];p.vf=a[2];p.srv=1});drawAll()}).catch(function(){})}
+window.dbStats=stats;stats();setInterval(function(){if(!document.hidden)stats()},300000);
 var busy=false;
 function rate(id,n,after){var p=pros[id],st=curPhone&&sbSt(curPhone);
+ if(isOwn(id)){toast("لا يمكنك تقييم نفسك");return}
  if(!p.ph){myRates[id]=n;save();after();return}
  if(!st||!st.token){toast("لم يكتمل تسجيل حسابك في الخادم، حاول بعد قليل");return}
  if(busy)return;busy=true;
  call("rate",{id:st.id,token:st.token,provider_phone:p.ph,stars:n}).then(function(r){busy=false;
-  if(!r.ok){toast(r.error=="nocontact"?"تواصل معه عبر التطبيق أولاً ثم قيّم":r.error=="auth"?"الحساب غير معتمد على هذا الجهاز، أعد تسجيل الدخول ثم قيّم":"لم يصل التقييم، حاول مرة أخرى");return}
+  if(!r.ok){toast(r.error=="provider"?"لا يمكن تقييم هذا الحساب: إما أنه حسابك أنت أو لم يعد مسجلاً كمقدم خدمة":r.error=="nocontact"?"تواصل معه عبر التطبيق أولاً ثم قيّم":r.error=="auth"?"الحساب غير معتمد على هذا الجهاز، أعد تسجيل الدخول ثم قيّم":"لم يصل التقييم، حاول مرة أخرى");return}
   myRates[id]=n;save();after();stats();toast(r.dup?"سبق أن قيّمته":"وصل تقييمك، شكراً لك")}).catch(function(){busy=false;obAdd("rate",{provider_phone:p.ph,stars:n});myRates[id]=n;save();after();toast("حُفظ تقييمك وسيُرسل عند عودة الاتصال")})}
 window.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest("[data-star],[data-rgo]");if(!x)return;e.stopPropagation();
  if(x.dataset.rgo!==undefined){rate(+x.dataset.rgo,rSel,function(){$("sheet").classList.add("hide");drawAll()});return}
@@ -1559,7 +1583,7 @@ function RK(){return "rtd_"+curPhone}
 function ratedList(){try{return JSON.parse(localStorage.getItem(RK()))||[]}catch(e){return []}}
 function syncRated(){var l=ratedList(),ch=false;Object.keys(myRates).forEach(function(i){var p=pros[+i];if(p&&p.ph&&myRates[i]&&l.indexOf(p.ph)<0){l.push(p.ph);ch=true}});if(ch)try{localStorage.setItem(RK(),JSON.stringify(l))}catch(e){}}
 var ar=askRate;
-askRate=function(id){syncRated();var p=pros[id];if(!p||myRates[id]||(p.ph&&ratedList().indexOf(p.ph)>-1))return;ar(id)};
+askRate=function(id){syncRated();var p=pros[id];if(!p||p.ph=="0"+curPhone||myRates[id]||(p.ph&&ratedList().indexOf(p.ph)>-1))return;ar(id)};
 })();
 </script>
 <script>
@@ -1618,7 +1642,7 @@ setTimeout(function(){
   try{Object.keys(ALIAS).forEach(function(o){if(PIC[o]&&!PIC[ALIAS[o]])PIC[ALIAS[o]]=PIC[o]})}catch(e){}
 },60);
 (function(){
-  function off(){try{snd("closed")}catch(e){}toast("أنت غير متصل بالإنترنت")}
+  function off(){try{snd("closed")}catch(e){}}
   window.addEventListener("offline",off);
   window.addEventListener("online",function(){try{snd("open")}catch(e){}toast("تم الاتصال بالإنترنت")});
   if(!navigator.onLine)setTimeout(off,2000)
@@ -1914,7 +1938,7 @@ function schedLocal(){
     if(acct.p&&remOn&&sub&&sub.end>now){
       add(9101,sub.end-3*DAY,"اقترب انتهاء اشتراكك","باقي 3 أيام، جدّد اشتراكك ليبقى ملفك ظاهراً للزبائن.");
       add(9102,sub.end-DAY,"اشتراكك ينتهي غداً","جدّد الآن حتى لا يُخفى ملفك عن الزبائن.");
-      add(9103,sub.end+1000,"انتهى اشتراكك","ملفك الآن مخفي عن الزبائن. جدّد اشتراكك ليعود للظهور.")}
+      add(9103,sub.end+1000,"انتهى اشتراكك","أمامك مهلة 3 أيام للتجديد قبل إخفاء ملفك.")}
     if(acct.p&&typeof myAdEnd!="undefined"&&myAdEnd>now)add(9104,myAdEnd-DAY,"إعلانك ينتهي غداً","اطلب تجديد إعلانك ليبقى في أعلى الرئيسية.");
     /* تذكيرات العودة: متباعدة (5 و10 و18 و30 و50 يوماً من آخر فتح) بين العاشرة صباحاً والثامنة مساءً، وتُعاد جدولتها كلما فُتح التطبيق */
     if(acct.c||!acct.p){
@@ -2088,7 +2112,7 @@ function loadHoods(){
 loadHoods();setInterval(loadHoods,600000);
 /* تحديث فوري من الإدارة */
 function pingV(){if(document.hidden)return;fetch("https://kuqirgtzgspozddtzqai.supabase.co/functions/v1/catalog/ver",{method:"POST",body:"{}"}).then(function(r){return r.json()}).then(function(r){
-  if(!r.ok)return;var old=localStorage.getItem("appv");if(old===String(r.v))return;
+  if(!r.ok)return;if(window.updCheck)updCheck(r.upd);var old=localStorage.getItem("appv");if(old===String(r.v))return;
   var a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;
   localStorage.setItem("appv",r.v);if(old===null)return;if(r.msg)localStorage.setItem("appmsg",r.msg);location.reload()}).catch(function(){})}
 window.pingV=pingV;setInterval(pingV,120000);pingV();document.addEventListener("visibilitychange",pingV);
@@ -2214,7 +2238,7 @@ window.suggestAsk=function(){
 setInterval(function(){var r=$("specRow");if(r)r.style.display=(mode=="c")?"":"none"},600);
 
 /* ===== رابط التطبيق داخل التطبيق + صفحة الملكية المخفية ===== */
-var DBR_OWNER="",DBR_CONTACT=""; /* اسم المالك ووسيلة التواصل: تظهران في صفحة الملكية إن كُتبتا */
+window.DBR_OWNER=window.DBR_OWNER||"";window.DBR_CONTACT=window.DBR_CONTACT||""; /* اسم المالك ووسيلة التواصل: تظهران في صفحة الملكية إن كُتبتا */
 (function(){
   var tr=$("trmRow");
   if(tr){tr.insertAdjacentHTML("beforebegin",'<div class="li" id="shareRow" style="cursor:pointer"><span class="lic">'+ic("share",20)+'</span><span>شارك التطبيق</span></div>');
@@ -2402,7 +2426,6 @@ xf("spec_new",{phone:ph,name:(lg&&lg.name)||(acct.c&&acct.c.name)||"",token:cuDi
 })();</script>
 <style>#delOv span:after{content:"";display:block;width:12rem;height:.45rem;margin:.9rem auto 0;border-radius:1rem;background:linear-gradient(90deg,#43a6ff,#ffc21a) right/0 100% no-repeat #ffffff30;animation:dfill 3s ease-out forwards}@keyframes dfill{to{background-size:92% 100%}}</style>
 <script>(function(){
-var TEL="0943365801";
 function lat(v){return v.replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632})}
 var ph=/^(phone|cPhone|lP|xlP)$/;
 /* خانة الهاتف: الرقم الخاطئ يظهر ويوقف الكتابة حتى يُحذف، مع نقرة للصحيح ونغمة خطأ */
@@ -2421,9 +2444,9 @@ window.addEventListener("input",function(e){var i=e.target;if(ph.test(i.id)&&/^(
 var tap=0;window.addEventListener("click",function(e){if(e.target.closest("#send,#lGo,#roleC,#roleP,#rS,#rP,#st2 button"))tap=Date.now()},true);
 var _en=enter;enter=function(m){_en(m);if(Date.now()-tap<120000){tap=0;snd("login")}};
 /* التواصل مع الإدارة */
-DBR_OWNER="المبروك أحمد المبروك";DBR_CONTACT=TEL;
+DBR_OWNER="المبروك أحمد المبروك";DBR_CONTACT="";
 window.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".li");if(!t||t.textContent.indexOf("تواصل مع الدعم")<0)return;e.stopPropagation();
-window.open("https://wa.me/218"+TEL.slice(1),"_blank")},true);
+window.open("https://wa.me/ALmbrok","_blank")},true);
 })();</script>
 <script>(function(){
 var U="https://kuqirgtzgspozddtzqai.supabase.co/functions/v1/acct/";
@@ -2535,6 +2558,8 @@ nav button.on svg{fill:currentColor;fill-opacity:.25;stroke-width:2.1;transform:
 #sk div{height:8.5rem;border-radius:1.25rem;margin-bottom:.75rem;border:1px solid var(--line);background:linear-gradient(100deg,var(--card) 30%,var(--line) 50%,var(--card) 70%) 0 0/250% 100%;animation:u16Sh 1.2s linear infinite}
 @keyframes u16Sh{from{background-position:100% 0}to{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){.screen.on .cat,#sk div{animation:none}#splash.out{animation:none;opacity:0}}
+:root[data-theme=dark] #sk div{border-color:#2B4764;background-image:linear-gradient(100deg,#142842 30%,#284769 50%,#142842 70%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #sk div{border-color:#2B4764;background-image:linear-gradient(100deg,#142842 30%,#284769 50%,#142842 70%)}}
 </style>
 <script id="ui16js">
 (function(){
@@ -2729,13 +2754,47 @@ var a=box.querySelector("[data-bka]");if(!a)return;var n=banks.length;a.click();
 if(banks.length==n&&s.d){e.stopImmediatePropagation();e.preventDefault()}},true)})();</script>
 <script>window.addEventListener("change",function(e){var t=e.target;if(!t||t.type!="file"||!t.files)return;
 if(Array.prototype.some.call(t.files,function(f){return!/^image\//.test(f.type)})){e.stopImmediatePropagation();t.value="";toast("الفيديو غير مدعوم، اختر صورة")}},true);</script>
-<div id="offBar" role="status" style="display:none;position:fixed;left:0;right:0;top:0;z-index:2147483000;pointer-events:none;background:#B45309;color:#fff;text-align:center;font-weight:700;font-size:.85rem;padding:calc(env(safe-area-inset-top,0px) + .3rem) .75rem .35rem">أنت غير متصل، تُعرض آخر بيانات محفوظة</div>
+<style>
+#offGate{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 5.5rem);z-index:2147483600;display:none;background:rgba(180,83,9,.72);color:#fff;font-weight:800;font-size:.85rem;padding:.45rem 1rem;border-radius:2rem;white-space:nowrap;pointer-events:none;direction:rtl}
+:is(.offl .pro,.pro.ld),.ofsk{position:relative;pointer-events:none;overflow:hidden}
+:is(.offl .pro,.pro.ld)>*{visibility:hidden}
+:is(.offl .pro,.pro.ld)::after,.ofsk i{content:"";border-radius:.8rem;background:linear-gradient(100deg,var(--skA,#8882) 30%,var(--skB,#8884) 50%,var(--skA,#8882) 70%) 0 0/200% 100%;animation:offSh 1.3s linear infinite}
+:is(.offl .pro,.pro.ld){min-height:10rem}
+:is(.offl .pro,.pro.ld)::after{position:absolute;inset:.875rem;border-radius:0;
+ --m:linear-gradient(#000 0 0);
+ -webkit-mask:radial-gradient(circle 1.75rem at calc(100% - 1.75rem) 1.75rem,#000 97%,#0000),var(--m) right 4.25rem top .25rem/50% .8rem,var(--m) right 4.25rem top 1.45rem/34% .7rem,var(--m) right 4.25rem top 2.55rem/62% .7rem,var(--m) right top 4.4rem/40% .8rem;
+ -webkit-mask-repeat:no-repeat}
+.ofsk{text-align:center;font-weight:700}
+.ofsk i{display:block;height:3.5rem;margin:.75rem 0}
+/* الأزرار بنفس شكلها في التطبيق */
+:is(.offl .pro,.pro.ld)>.acts,:is(.offl .pro,.pro.ld) .acts a{visibility:visible}
+:is(.offl .pro,.pro.ld) .acts a{color:transparent!important;border:0!important;background:linear-gradient(100deg,var(--skA,#8882) 30%,var(--skB,#8884) 50%,var(--skA,#8882) 70%) 0 0/200% 100%!important;animation:offSh 1.3s linear infinite}
+:is(.offl .pro,.pro.ld) .acts a::before,:is(.offl .pro,.pro.ld) .acts a *{visibility:hidden}
+/* ألوان أوضح في الوضع الداكن */
+:root[data-theme=dark]{--skA:#35577d;--skB:#6b93c0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--skA:#35577d;--skB:#6b93c0}}
+@keyframes offSh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){:is(.offl .pro,.pro.ld)::after,.ofsk i,:is(.offl .pro,.pro.ld) .acts a{animation:none}}
+/* ظهور تدريجي بعد عودة الاتصال */
+.pro.rv>*{animation:rvIn .45s ease both}
+@keyframes rvIn{from{opacity:0;transform:translateY(.4rem)}}
+@media(prefers-reduced-motion:reduce){.pro.rv>*{animation:none}}
+/* قفل التعديل وترتيب الإشعارات */
+.offl :is(#dash,#prof,#wiz) :is(button:not(.back),input,textarea,select,.sw,#pfImg),.offl :is(#logout,#delC,#goReg){opacity:.45}
+.offl .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 8.5rem);z-index:2147483600}
+#offGate{transition:transform .2s,background .2s}
+#offGate.hit{background:#b45309;transform:translateX(-50%) scale(1.07)}
+.pro.gone{display:none!important}
+.pro.rv{animation:cardIn .5s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(1rem) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.pro.rv,#offGate{animation:none;transition:none}}
+</style>
+<div id="offGate" role="status">أنت غير متصل بالإنترنت</div>
 <script>
 function obGet(){try{return JSON.parse(localStorage.getItem("ob"))||[]}catch(e){return[]}}
 function obPut(q){try{localStorage.setItem("ob",JSON.stringify(q.slice(-50)))}catch(e){}}
 function obAdd(n,b){var q=obGet().filter(function(x){return!(x.me==curPhone&&x.n==n&&x.b.provider_phone==b.provider_phone)});q.push({me:curPhone,n:n,b:b,t:Date.now(),k:Math.random()});obPut(q)}
-(function(){var running=false,bar=document.getElementById("offBar");
-function mark(){bar.style.display=navigator.onLine?"none":"block"}
+(function(){var running=false;
 function flush(){if(running||!navigator.onLine)return;var q=obGet().filter(function(x){return x.t>Date.now()-2592e6});obPut(q);
  var it=q.filter(function(x){var st=sbSt(x.me);return st&&st.id&&st.token})[0];if(!it)return;
  /* the contact must reach the server before its rating */
@@ -2743,8 +2802,158 @@ function flush(){if(running||!navigator.onLine)return;var q=obGet().filter(funct
  var st=sbSt(it.me),b=Object.assign({id:st.id,token:st.token},it.b);running=true;
  (it.n=="rate"?fetch(SB.replace(/api\/?$/,"extra")+"/rate",{method:"POST",headers:{"Content-Type":"application/json",apikey:SBK},body:JSON.stringify(b)}).then(function(x){return x.json()}):sbApi("report",b)).then(function(r){running=false;if(!r||r.error=="server")return;
   obPut(obGet().filter(function(x){return x.k!=it.k}));if(!r.ok)toast(it.n=="rate"?"لم يُقبل تقييم سابق":"لم يُقبل بلاغ سابق")}).catch(function(){running=false})}
-window.addEventListener("online",function(){mark();setTimeout(flush,1500)});window.addEventListener("offline",mark);
-mark();setInterval(flush,60000);setTimeout(flush,5000)})();
+window.addEventListener("online",function(){setTimeout(flush,1500)});
+setInterval(flush,60000);setTimeout(flush,5000)})();
 </script>
+<script>/* التطبيق لا يعمل بدون إنترنت */
+(function(){var g=document.getElementById("offGate"),down=false,started=!navigator.onLine,fails=0,busy=false,up=false;
+var want=null,os=openSheet;
+/* بلا إنترنت: ملف مقدم الخدمة يفتح ويبقى في حالة تحميل */
+openSheet=function(id){if(!down){want=null;return os(id)}want=id;
+  $("shBody").innerHTML='<div class="ofsk" id="ofsk">جاري التحميل…<i></i><i></i><i></i></div>';showSheet()};
+var rvT=0;
+/* تنكشف البطاقات واحدة تلو الأخرى، حتى لو أعيد رسم القائمة أثناء ذلك */
+function reveal(){clearInterval(rvT);var t0=Date.now(),AT=[900,1350,1550,2250,2450,3100,3300,3800];
+  function step(){var t=Date.now()-t0,left=0,wait=0;
+    Array.prototype.forEach.call(document.querySelectorAll(".screen.on .pro"),function(e,i){
+      if(i<8&&t<AT[i]){e.classList.add("ld");e.classList.toggle("gone",++wait>2);left++}
+      else if(e.classList.contains("ld")){e.classList.remove("ld","gone");e.classList.add("rv")}});
+    if(!left&&t>=AT[0]){clearInterval(rvT);document.querySelectorAll(".pro.ld").forEach(function(e){e.classList.remove("ld","gone")})}}
+  step();rvT=setInterval(step,50)}
+/* لا تعديل على الحساب أو السمعة بدون إنترنت */
+var OFFTXT=g.textContent;
+function offline(){return down||!navigator.onLine}
+function hint(){if(!down)set(true);g.textContent="هذا الإجراء يحتاج إلى إنترنت";g.classList.add("hit");
+  clearTimeout(g._t);g._t=setTimeout(function(){g.textContent=OFFTXT;g.classList.remove("hit")},2200)}
+function locked(t){if(!t||!t.closest||t.closest("nav,.back,#shX"))return false;
+  if(t.closest("#logout,#delC,#delGo,#goReg,[data-star],[data-ps],[data-rgo],[data-rep],[data-rr]"))return true;
+  return !!(t.closest("#dash,#prof,#wiz,#sheet")&&t.closest("button,input,textarea,select,label,.sw,#pfImg,[data-sub]"))}
+["click","beforeinput","change","focusin"].forEach(function(n){window.addEventListener(n,function(e){
+  if(!offline()||!locked(e.target))return;
+  e.preventDefault();e.stopImmediatePropagation();if(n=="focusin")e.target.blur();hint()},true)});
+function lockNow(){var a=document.activeElement;if(a&&locked(a))a.blur()}
+var t1=toast;toast=function(m){if(offline()&&/لا يوجد اتصال/.test(m))hint();else t1(m)};
+function set(v){if(v==down)return;down=v;g.style.display=v?"block":"none";window.isOff=v;if(v)lockNow();else{clearTimeout(g._t);g.textContent=OFFTXT;g.classList.remove("hit")}
+  document.documentElement.classList.toggle("offl",v);
+  if(v){clearInterval(rvT);document.querySelectorAll(".pro.ld,.pro.rv").forEach(function(e){e.classList.remove("ld","rv","gone")});return}
+ reveal();
+ /* لا نعيد تحميل التطبيق: يبقى المستخدم في شاشته ونحدّث البيانات فقط */
+ if(started){started=false;try{refreshAll()}catch(e){}try{loadSpecs()}catch(e){}}
+ try{syncRemote(function(){})}catch(e){}try{sbLast=0;sbSync()}catch(e){}
+  if(want!=null&&document.getElementById("ofsk")&&!$("sheet").classList.contains("hide")){var w=want;setTimeout(function(){if(!down&&document.getElementById("ofsk")&&!$("sheet").classList.contains("hide"))openSheet(w)},900)}want=null}
+/* فحص فعلي: قد يكون الهاتف على شبكة بلا إنترنت */
+function check(){if(!navigator.onLine){set(true);return}if(busy||document.hidden)return;busy=true;
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},10000);
+ fetch("https://kuqirgtzgspozddtzqai.supabase.co/functions/v1/catalog/ver",{method:"POST",body:"{}",signal:c.signal})
+ .then(function(){fails=0;up=true;set(false)}).catch(function(){if(++fails>=2){if(!up)started=true;set(true)}else setTimeout(check,2000)})
+ .then(function(){clearTimeout(t);busy=false})}
+window.addEventListener("offline",function(){set(true)});window.addEventListener("online",check);
+document.addEventListener("visibilitychange",check);
+setInterval(function(){if(down||!up)check()},5000);setInterval(check,30000);check()})();
+</script>
+<script>(function(){var f=show;show=function(id){f(id);if(id=="leads"||id=="dash"){sbLeads();if(window.dbStats)dbStats()}}})();</script>
+<script>
+/* إشعار «يتوفر تحديث»: رقم البناء يُعبَّأ تلقائياً عند بناء APK */
+(function(){
+var APP_BUILD=parseInt("__APP_BUILD__",10)||0,ov=null,shown="";
+function inApp(){return !!(window.Android||(window.Capacitor&&(!Capacitor.isNativePlatform||Capacitor.isNativePlatform())))}
+function close(){if(ov){ov.remove();ov=null;shown=""}}
+window.updCheck=function(u){
+  if(!u)return;try{localStorage.setItem("upd",JSON.stringify(u))}catch(e){}
+  if(!inApp()||!APP_BUILD||!(u.b>APP_BUILD)){close();return}
+  var later=0;try{later=+localStorage.getItem("updL_"+u.b)||0}catch(e){}
+  if(!u.f&&Date.now()-later<864e5){close();return}
+  var key=JSON.stringify(u);if(ov&&shown===key)return;close();shown=key;
+  ov=document.createElement("div");ov.id="updOv";ov.style.cssText="position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;background:"+(u.f?"var(--bg,#F1F5F9)":"rgba(0,0,0,.55)")+";display:flex;align-items:center;justify-content:center";
+  ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:1.25rem;padding:1.5rem 1.25rem;width:88%;max-width:22rem;text-align:center"><h5 style="margin:0 0 .5rem;font-size:1.25rem">يتوفر تحديث جديد</h5><p class="note" style="text-align:center"></p><button class="btn" type="button">تحديث الآن</button><button class="btn alt" type="button">لاحقاً</button></div>';
+  ov.querySelector("p").textContent=u.m||(u.f?"يجب تحديث التطبيق للمتابعة.":"حمّل النسخة الجديدة للحصول على آخر التحسينات.");
+  var b=ov.querySelectorAll("button");
+  b[0].onclick=function(){window.open(/^https:\/\//.test(u.u)?u.u:APP_LINK_URL,"_blank")};
+  if(u.f)b[1].remove();else b[1].onclick=function(){try{localStorage.setItem("updL_"+u.b,Date.now())}catch(e){}close()};
+  document.body.appendChild(ov)};
+try{updCheck(JSON.parse(localStorage.getItem("upd")))}catch(e){}
+})();
+</script>
+<style>
+@keyframes dbShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.dbshake{animation:dbShake .45s ease}
+@keyframes dbSoft{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.dbsoft{animation:dbSoft .35s ease 2}
+.dbreq{outline:2px solid #DC2626!important;outline-offset:3px;border-radius:.75rem}
+.dbmsg{color:#DC2626;font-weight:800;font-size:.875rem;margin:.5rem 0}
+.dbskip{color:var(--mute);font-size:.8125rem;margin:.25rem 0}
+</style>
+<script>(function(){
+/* الخانات المطلوبة: إرجاع واهتزاز في الخانة نفسها. الاختيارية: اهتزاز خفيف وملاحظة ثم المتابعة */
+var ON="أونلاين",ONLY="أونلاين فقط",pass=false,waiting=false;
+function shake(el){el.classList.remove("dbshake");void el.offsetWidth;el.classList.add("dbshake")}
+function note(el,cls,text){var n=document.createElement("p");n.className=cls+" dbn";n.textContent=text;el.parentNode.insertBefore(n,el.nextSibling)}
+function clear(){[].forEach.call(document.querySelectorAll(".dbn"),function(x){x.remove()});[].forEach.call(document.querySelectorAll(".dbreq,.dbshake,.dbsoft"),function(x){x.classList.remove("dbreq","dbshake","dbsoft")})}
+function need(el,text){clear();el.classList.add("dbreq");shake(el);note(el,"dbmsg",text);el.scrollIntoView({behavior:"smooth",block:"center"})}
+function shown(el){return el&&!el.closest(".hide")}
+function missing(){
+  if(wz.s==0&&!regCat)return[$("catPick"),"اختر نوع خدمتك أولاً (مطلوب)"];
+  if(wz.s==1&&$("wName").value.trim().length<2)return[$("wName"),"اكتب اسمك (مطلوب)"];
+  if(wz.s==2&&!wDays.length)return[$("wDays"),"اختر أيام عملك (مطلوبة)"];
+  if(wz.s==2&&!w24&&(!$("wFrom").value||!$("wTo").value))return[$("wTimes"),"حدّد ساعات عملك (مطلوبة)"];
+  if(wz.s==3){
+    if(shown($("wMap"))&&!$("wMap").value.trim()&&!$("wPlace").value.trim())return[$("wMap"),"لديك محل: ضع رابط الموقع أو اكتب وصف المكان (مطلوب)"];
+    if(shown($("wHood"))&&!wHoods.length)return[$("wHood"),"اختر الحيّ الذي تعمل فيه (مطلوب)، فبدونه لا يجدك الزبائن"];
+  }
+  return null}
+function skipped(){
+  var l=wz.s==2?[$("wDesc"),$("wTag"),$("wSub")]:wz.s==3?[document.querySelector('#wBody .ws[data-s="3"] input[type=file]')]:[];
+  return l.filter(function(e){return shown(e)&&!(e.id=="wSub"?subSel.length:e.type=="file"?e.files.length:e.value.trim())})}
+$("wNext").parentNode.addEventListener("click",function(e){
+  if(!e.target.closest("#wNext")||wz.s>3)return;
+  if(waiting){e.stopPropagation();return}
+  var m=missing();if(m){e.stopPropagation();need(m[0],m[1]);return}
+  if(pass){pass=false;clear();return}
+  var s=skipped();if(!s.length){clear();return}
+  e.stopPropagation();clear();waiting=true;
+  s.forEach(function(el){el.classList.add("dbsoft")});
+  s[0].scrollIntoView({behavior:"smooth",block:"center"});
+  var step=wz.s;setTimeout(function(){waiting=false;if(wz.s==step&&!$("wiz").classList.contains("hide")){pass=true;$("wNext").click()}},900)
+},true);
+var show0=wShow;wShow=function(){show0.apply(this,arguments);$("wNext").disabled=false};
+$("wName").oninput=function(){wShow();clear()};
+["wBack","catPick","wHood","wDays"].forEach(function(id){$(id).addEventListener("click",clear)});
+
+/* «ملفي»: تعديل أحياء العمل بعد التسجيل */
+var box=document.createElement("div"),btn=document.createElement("button"),lab=document.createElement("label");
+lab.className="f";lab.textContent="أحياء عملك";btn.type="button";btn.className="pkb";btn.innerHTML="<span></span>";box.appendChild(lab);box.appendChild(btn);
+$("save").parentNode.insertBefore(box,$("save"));
+function mine(){return(pros[0].hs||[]).filter(function(x){return x!=ON&&x!=ONLY})}
+function onlineOnly(){var p=pros[0];return p.wm===4||(p.hs||[]).indexOf(ONLY)>-1}
+function paint(){var l=mine();btn.firstChild.textContent=l.length?(l.indexOf(ALLH)>-1?"كل الأحياء":l.join("، ")):"اختر الأحياء التي تعمل فيها"}
+btn.onclick=function(){var l=mine();mpk(l,"الأحياء التي تعمل فيها",function(){var keep=(pros[0].hs||[]).filter(function(x){return x==ON||x==ONLY});pros[0].hs=l.concat(keep);pros[0].a=l[0]||"";clear();paint()})};
+$("save").parentNode.addEventListener("click",function(e){
+  if(!e.target.closest("#save")||!acct.p||onlineOnly()||mine().length)return;
+  e.stopPropagation();need(btn,"اختر الحيّ الذي تعمل فيه (مطلوب) ثم احفظ")},true);
+/* تنبيه في «لوحتي» لمن سجّل دون حي */
+var warn=document.createElement("button");warn.type="button";warn.className="dbmsg";
+warn.style.cssText="display:none;width:100%;background:rgba(220,38,38,.1);border:1px solid #DC2626;border-radius:.875rem;padding:.75rem;font-family:inherit";
+warn.textContent="حيّك غير محدد، فقد لا يجدك الزبائن. اضغط لإضافته ثم احفظ.";
+$("expBox").parentNode.insertBefore(warn,$("expBox"));
+warn.onclick=function(){show("prof");setTimeout(function(){need(btn,"أضف حيّك ثم اضغط حفظ")},300)};
+setInterval(function(){box.style.display=acct.p?"":"none";paint();warn.style.display=acct.p&&!onlineOnly()&&!mine().length?"block":"none"},800);
+})();</script>
+<style>
+/* تغيّر الوضع الداكن/الفاتح: انتقال لوني ناعم دون إعادة تشغيل */
+html.thfade,html.thfade *,html.thfade *::before,html.thfade *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease,box-shadow .45s ease!important}
+@media(prefers-reduced-motion:reduce){html.thfade,html.thfade *,html.thfade *::before,html.thfade *::after{transition:none!important}}
+</style>
+<script>(function(){var d=document.documentElement,t=0;
+function fade(){d.classList.add("thfade");clearTimeout(t);t=setTimeout(function(){d.classList.remove("thfade")},600)}
+var q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),mine=false,end=0;
+/* في الوضع التلقائي: نعيد الألوان القديمة لحظة ثم ننتقل منها إلى الجديدة */
+function flip(e){if(d.hasAttribute("data-theme")&&!mine)return;mine=true;clearTimeout(end);clearTimeout(t);d.classList.remove("thfade");
+  d.setAttribute("data-theme",e.matches?"light":"dark");getComputedStyle(document.body).backgroundColor;
+  fade();getComputedStyle(document.body).backgroundColor;d.setAttribute("data-theme",e.matches?"dark":"light");
+  end=setTimeout(function(){if(mine){d.removeAttribute("data-theme");mine=false}},650)}
+if(q){if(q.addEventListener)q.addEventListener("change",flip);else if(q.addListener)q.addListener(flip)}
+/* أزرار المظهر داخل التطبيق: قبل تبديل السمة */
+window.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button[data-t]")){mine=false;clearTimeout(end);fade()}},true);
+})();</script>
 </body>
 </html>
