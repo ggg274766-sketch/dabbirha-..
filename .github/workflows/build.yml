@@ -81,6 +81,23 @@ jobs:
           cp google-services.json android/app/
           printf '%s\n' 'package ly.dabbirha.app;' 'import com.getcapacitor.BridgeActivity;' 'public class MainActivity extends BridgeActivity {' '  @Override public void onStart() { super.onStart(); getBridge().getWebView().getSettings().setTextZoom(100); }' '}' > android/app/src/main/java/ly/dabbirha/app/MainActivity.java
 
+      # يمنع أندرويد من إعادة تشغيل التطبيق عند تغيير الوضع الداكن/الفاتح
+      - name: Keep app running on theme change
+        run: |
+          python3 - <<'PY'
+          import re
+          p='app/android/app/src/main/AndroidManifest.xml'
+          s=open(p,encoding='utf-8').read()
+          m=re.search(r'android:configChanges="([^"]*)"',s)
+          assert m, 'configChanges not found'
+          old=m.group(1).split('|')
+          print('before:',m.group(1))
+          new=old+[x for x in ('uiMode','colorMode','fontScale') if x not in old]
+          s=s[:m.start(1)]+'|'.join(new)+s[m.end(1):]
+          open(p,'w',encoding='utf-8').write(s)
+          print('after:','|'.join(new))
+          PY
+
       - name: Icons and version
         working-directory: app
         run: |
