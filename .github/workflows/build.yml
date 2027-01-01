@@ -79,7 +79,43 @@ jobs:
           JSON
           npx cap add android
           cp google-services.json android/app/
-          printf '%s\n' 'package ly.dabbirha.app;' 'import com.getcapacitor.BridgeActivity;' 'public class MainActivity extends BridgeActivity {' '  @Override public void onStart() { super.onStart(); getBridge().getWebView().getSettings().setTextZoom(100); }' '}' > android/app/src/main/java/ly/dabbirha/app/MainActivity.java
+          # الجوال رأسي دائماً، والتابلت يدور. وتفعيل viewport ليظهر التصميم بنفس النسب
+          cat > android/app/src/main/java/ly/dabbirha/app/MainActivity.java <<'JAVA'
+          package ly.dabbirha.app;
+
+          import android.content.pm.ActivityInfo;
+          import android.content.res.Configuration;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getBridge().getWebView().getSettings().setUseWideViewPort(true);
+              getBridge().getWebView().getSettings().setLoadWithOverviewMode(true);
+              applyOrientation(getResources().getConfiguration());
+            }
+
+            @Override
+            public void onStart() {
+              super.onStart();
+              getBridge().getWebView().getSettings().setTextZoom(100);
+            }
+
+            @Override
+            public void onConfigurationChanged(Configuration newConfig) {
+              super.onConfigurationChanged(newConfig);
+              applyOrientation(newConfig);
+            }
+
+            private void applyOrientation(Configuration config) {
+              setRequestedOrientation(config.smallestScreenWidthDp < 600
+                  ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                  : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+            }
+          }
+          JAVA
 
       # يمنع أندرويد من إعادة تشغيل التطبيق عند تغيير الوضع الداكن/الفاتح
       - name: Keep app running on theme change
